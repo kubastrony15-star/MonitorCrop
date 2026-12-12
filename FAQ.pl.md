@@ -34,6 +34,18 @@ Wybieraj **pełny ekran bez ramek**. Wyłączny pełny ekran DXGI w teście D3D1
 
 Przycięcie potwierdzono na monitorze AOC C27G2ZE podłączonym przez HDMI do Radeona RX 7600 XT. Drugi ekran pozostał bez zmian. Szczegóły znajdziesz w [tabeli sprzętu i ograniczeń](README.pl.md#potwierdzony-sprzęt-i-ograniczenia).
 
+### Kiedy pojawi się obsługa NVIDIA?
+
+Testy zgodności z kartami NVIDIA są planowane w ramach prac nad kolejnymi wydaniami. Nie ma jeszcze potwierdzonej daty premiery. Jeśli masz kartę NVIDIA i uszkodzony monitor, zgłoszenie dotyczące zgodności będzie pomocne.
+
+### Co z grafiką Intel?
+
+Grafika Intel nie była jeszcze testowana. Zgodność wymaga sprawdzenia; nie ustalono terminu wprowadzenia obsługi.
+
+### Czy MonitorCrop obniża odświeżanie?
+
+W przetestowanej konfiguracji z Radeonem RX 7600 XT monitor zachował sygnał 240 Hz i mapowanie pikseli 1:1. Inne sterowniki mogą odrzucić żądaną konfigurację. Zobacz [potwierdzony sprzęt i ograniczenia](README.pl.md#potwierdzony-sprzęt-i-ograniczenia).
+
 ### Co dołączyć do zgłoszenia błędu?
 
 Podaj wersję programu, kompilację Windows, model GPU i wersję sterownika, model monitora, złącze, rozmiar sygnału, odświeżanie, marginesy i kod błędu API. Przejrzyj kopiowany tekst. Usuń numery seryjne, ścieżki urządzeń, nazwy użytkowników i obce okna ze zrzutów. Zachowaj dzienniki odzyskiwania i kopie ustawień dla siebie.
