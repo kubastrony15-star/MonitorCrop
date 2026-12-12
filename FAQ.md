@@ -34,6 +34,18 @@ Use **borderless fullscreen**. Exclusive DXGI fullscreen removed the offset and 
 
 The confirmed crop used an AOC C27G2ZE over HDMI with a Radeon RX 7600 XT. The other display remained unchanged. See [tested hardware and limits](README.md#tested-hardware-and-limits) before drawing conclusions about another setup.
 
+### When will NVIDIA support be available?
+
+NVIDIA compatibility testing is planned for a future release. There is no confirmed release date yet. If you have an NVIDIA GPU and a damaged monitor, a compatibility report would be useful.
+
+### What about Intel graphics?
+
+Intel graphics have not been tested yet. Compatibility is still to be investigated; there is no release schedule for Intel support.
+
+### Will MonitorCrop reduce my refresh rate?
+
+On the tested Radeon RX 7600 XT setup, the monitor retained its 240 Hz signal and 1:1 pixel mapping. Other drivers may reject the requested configuration. See the [tested hardware and limits](README.md#tested-hardware-and-limits).
+
 ### What should I include in a bug report?
 
 Include the app version, Windows build, GPU and driver version, monitor model, connection, signal size, refresh rate, margins and API error code. Review any copied output. Remove serial numbers, device paths, usernames and unrelated windows from screenshots. Keep recovery journals and saved configurations private.
