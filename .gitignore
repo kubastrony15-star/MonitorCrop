@@ -1,0 +1,42 @@
+# Local build products and development tools
+bin/
+obj/
+dist/
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.pdb
+*.obj
+*.exe
+*.zip
+
+# Local display diagnostics, trial data and backups
+diagnostyka/
+diagnostics/
+private/
+logs/
+Trials/
+Originals/
+Shortcuts/
+*.profile
+*.log
+*.bin
+*.csv
+*.dmp
+*.etl
+language.txt
+
+# Credentials and temporary files
+.env
+.env.*
+*.pfx
+*.pem
+*.key
+*.tmp
+*.bak
+*~
+Thumbs.db
+Desktop.ini
+.DS_Store
