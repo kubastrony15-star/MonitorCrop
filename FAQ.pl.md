@@ -28,7 +28,7 @@ Zostaw ekran podłączony i odczekaj 15 sekund bez potwierdzania. Jeśli okno Mo
 
 ### Czy przycięcie pozostanie po grze lub ponownym uruchomieniu komputera?
 
-Wybieraj **pełny ekran bez ramek**. Wyłączny pełny ekran DXGI w teście D3D11 usunął przesunięcie i włączył rozciąganie. Po wyjściu z gry sprawdź bieżący układ. Po zatwierdzeniu program zleca Windows zapis konfiguracji. Trwałość po restarcie wymaga jeszcze sprawdzenia. Zapisany skrót ułatwia ponowną walidację i zastosowanie ustawień.
+Wybieraj **pełny ekran bez ramek**. Wyłączny pełny ekran DXGI w teście D3D11 usunął przesunięcie i włączył rozciąganie. Po wyjściu z gry sprawdź bieżący układ. Po zatwierdzeniu program zleca Windows zapis konfiguracji. Na przetestowanym zestawie z Radeonem zapisane przycięcie pozostało po restarcie Windows, odłączeniu zasilania monitora i zalogowaniu na inne lokalne konto Windows, bez otwierania MonitorCrop. Skróty i pliki odzyskiwania pozostają przypisane do konta użytkownika. Nie potwierdzono trwałości na innych konfiguracjach. Zapisany skrót ułatwia ponowną walidację i zastosowanie ustawień.
 
 ### Na jakim sprzęcie przetestowano program?
 
