@@ -67,7 +67,7 @@ If the exact source size is missing, consider [Scaled Resolution Editor (SRE) by
 
 ## Tested hardware and limits
 
-The following observations come from protected prototype trials of the same CCD geometry on **one setup**. The beta interface has separate validation and simulated recovery tests. A successful API result cannot confirm what an untested panel displays.
+The following observations come from protected prototype trials and subsequent manual checks of the beta on **one setup**. The beta also has separate validation and simulated recovery tests. A successful API result cannot confirm what an untested panel displays.
 
 | Configuration | Observation |
 |---|---|
@@ -77,7 +77,9 @@ The following observations come from protected prototype trials of the same CCD 
 | 1598, 1596 and 1592 × 1080 at 60, 120, 144 and 240 Hz | Windows accepted right-aligned validation. Of these combinations only 1598 × 1080 at 240 Hz was applied to the panel. |
 | Exclusive DXGI fullscreen, custom D3D11 test | Switched to stretched scaling and X = 0. The temporary crop did not return on exit. Use borderless fullscreen and revalidate the shortcut after leaving a game if necessary. |
 
-Other GPUs, displays, connections, games, single-display operation and persistence after reboot have no hardware confirmation here. Cloning the selected source and rotating the selected panel are unsupported. Some arrangements cannot maintain a continuous desktop without moving another display. MonitorCrop refuses those requests. The driver may reject a listed resolution or alter the geometry. The app checks CCD and GDI during trials and does not fight games for control.
+On 13 December 2026, manual checks on the same two-monitor setup confirmed that the 1598 × 1080 crop at 240 Hz persisted after disconnecting and reconnecting monitor power, restarting Windows and signing in to another local Windows account, without reopening MonitorCrop. The 15-second Test rollback and Reset to the native resolution also worked. The primary display remained unaffected during crop testing. These are observations on this setup, not guarantees for other drivers or configurations. Shortcuts and recovery data remain per-user.
+
+Other GPUs, displays, connections, games and single-display operation have no hardware confirmation here. Cloning the selected source and rotating the selected panel are unsupported. Some arrangements cannot maintain a continuous desktop without moving another display. MonitorCrop refuses those requests. The driver may reject a listed resolution or alter the geometry. The app checks CCD and GDI during trials and does not fight games for control.
 
 ## Privacy and license
 
