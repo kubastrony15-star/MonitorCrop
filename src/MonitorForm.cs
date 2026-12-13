@@ -34,7 +34,8 @@ namespace MonitorCrop
         private TrialFiles trial;
         private TrialIntent intent;
         private int trialLogLength;
-        private long keepAfter;
+        private long keepAfter, resultReadUntil;
+        private string trialDevicePath;
         private bool updating;
         private Monitor Current { get { return displays.SelectedItem as Monitor; } }
         private SizeU PanelSize { get { return Current != null && Current.Signal.HasValue ? Current.Signal.Value.ActiveSize : new SizeU(); } }
@@ -385,13 +386,15 @@ namespace MonitorCrop
             worker = StartWorker("--worker " + files.Id.ToString("N"));
             trial = files;
             intent = action;
+            trialDevicePath = original.DevicePaths[Current.Index];
             trialLogLength = 0;
+            resultReadUntil = 0;
             // Do not let a double-click on Apply also confirm the new layout.
             keepAfter = Stopwatch.GetTimestamp() + Stopwatch.Frequency;
             plan = null;
             Say(T("Checking the configuration and preparing recovery…", "Sprawdzam ustawienia i przygotowuję kopię…"));
-            SetButtons();
             timer.Start();
+            SetButtons();
             cancel.Focus();
         }
 
@@ -415,8 +418,8 @@ namespace MonitorCrop
             Guard(() =>
             {
                 if (trial == null || trial.Finished) return;
-                if (confirm && keep.Enabled) trial.Keep();
-                else trial.Cancel();
+                if (!confirm) trial.Cancel();
+                else if (keep.Enabled) trial.Keep();
                 SetButtons();
             });
         }
@@ -427,9 +430,16 @@ namespace MonitorCrop
             if (trial != null) AppendTrialLog();
             if (!worker.HasExited)
             {
-                SetButtons();
-                if (trial == null || trial.Deadline() <= 0) return;
-                var remaining = (trial.Deadline() - Stopwatch.GetTimestamp()) / (double)Stopwatch.Frequency;
+                long deadline = trial == null ? 0 : trial.Deadline();
+                SetButtons(deadline);
+                if (trial == null) return;
+                if (deadline <= 0)
+                {
+                    Say(T("Waiting for verification. Automatic recovery is independent of this window.",
+                        "Czekam na weryfikację. Automatyczne cofanie działa niezależnie od tego okna."));
+                    return;
+                }
+                var remaining = (deadline - Stopwatch.GetTimestamp()) / (double)Stopwatch.Frequency;
                 int seconds = Math.Max(0, (int)Math.Ceiling(remaining));
                 if (trial.KeepRequested) Say(T("Saving confirmed settings…", "Zapisuję potwierdzone ustawienia…"));
                 else if (trial.CancelRequested || seconds == 0) Say(T("Restoring previous settings…", "Przywracam poprzednie ustawienia…"));
@@ -444,6 +454,24 @@ namespace MonitorCrop
             }
 
             int result = worker.ExitCode;
+            string message = null;
+            bool unreadable = false;
+            if (trial != null && trial.Finished)
+            {
+                // The worker has already exited. Do not recover a completed trial just
+                // because its human-readable result is temporarily locked.
+                SetButtons();
+                try { message = trial.Result(); }
+                catch (Exception ex) { Log(ex.Message); unreadable = true; }
+                if (message == null)
+                {
+                    if (resultReadUntil == 0) resultReadUntil = Stopwatch.GetTimestamp() + Stopwatch.Frequency;
+                    if (!unreadable && Stopwatch.GetTimestamp() < resultReadUntil) return;
+                    unreadable = true;
+                    message = T("Trial ended. Cannot read the result. Check the current display settings.",
+                        "Próba zakończona. Nie można odczytać wyniku. Sprawdź bieżące ustawienia ekranu.");
+                }
+            }
             worker.Dispose();
             worker = null;
             timer.Stop();
@@ -455,12 +483,12 @@ namespace MonitorCrop
                 return;
             }
             ReadDisplays(completed != null && intent != TrialIntent.Reset);
-            if (completed != null && result == 0 && intent == TrialIntent.Test && completed.Deadline() > 0 &&
-                Current != null && completed.Load().DevicePath == Current.DevicePath) ValidatePlan();
-            string message = completed == null ? result == 0 ? T("Previous configuration recovered.", "Odzyskano poprzednią konfigurację.")
-                : T("Recovery failed. Reconnect the previous monitor and refresh.", "Nie udało się przywrócić obrazu. Podłącz poprzedni monitor i odśwież.")
-                : completed.Result();
-            Say(message ?? T("Trial process exited with code ", "Proces próby zakończył się z kodem ") + result, result != 0);
+            if (completed != null && !unreadable && result == 0 && intent == TrialIntent.Test && completed.Deadline() > 0 &&
+                Current != null && trialDevicePath == Current.DevicePath) ValidatePlan();
+            if (completed == null)
+                message = result == 0 ? T("Previous configuration recovered.", "Odzyskano poprzednią konfigurację.")
+                    : T("Recovery failed. Reconnect the previous monitor and refresh.", "Nie udało się przywrócić obrazu. Podłącz poprzedni monitor i odśwież.");
+            Say(message ?? T("Trial process exited with code ", "Proces próby zakończył się z kodem ") + result, unreadable || result != 0);
             Log(status.Text);
             SetButtons();
         }
@@ -470,14 +498,15 @@ namespace MonitorCrop
             if (!File.Exists(trial.LogPath)) return;
             try
             {
-                string text = File.ReadAllText(trial.LogPath, Encoding.UTF8);
+                string text = trial.ReadLog();
                 if (text.Length > trialLogLength) Log(text.Substring(trialLogLength).TrimEnd());
                 trialLogLength = text.Length;
             }
             catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
 
-        private void SetButtons()
+        private void SetButtons(long deadline = 0)
         {
             bool idle = worker == null;
             bool available = idle && Current != null && Current.Source.HasValue && PanelSize.Width > 0 && PanelSize.Height > 0;
@@ -494,7 +523,7 @@ namespace MonitorCrop
             validate.Visible = test.Visible = apply.Visible = idle;
             keep.Visible = trial != null && intent != TrialIntent.Test;
             keep.Enabled = trial != null && intent != TrialIntent.Test && Stopwatch.GetTimestamp() >= keepAfter &&
-                trial.Deadline() > Stopwatch.GetTimestamp() &&
+                deadline > Stopwatch.GetTimestamp() &&
                 !trial.KeepRequested && !trial.CancelRequested && !trial.Finished;
             cancel.Visible = trial != null;
             cancel.Enabled = trial != null && !trial.Finished && !trial.KeepRequested && !trial.CancelRequested;

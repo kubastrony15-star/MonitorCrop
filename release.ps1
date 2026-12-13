@@ -23,7 +23,7 @@ $manifest = $docs + @(
     'src/AssemblyInfo.cs','src/CropPlan.cs','src/CropPreview.cs','src/DesktopEntry.cs',
     'src/DisplayConfiguration.cs','src/DisplayNative.cs','src/DisplaySnapshot.cs','src/MonitorForm.cs',
     'src/ProfileDialog.cs','src/Profiles.cs','src/TrialEngine.cs','src/TrialStorage.cs','src/Ui.cs',
-    'tests/TrialChecks.cs','tools/MakeIcon.cs'
+    'tests/TrialChecks.cs','tests/StorageChecks.cs','tools/MakeIcon.cs'
 )
 function Copy-ReleaseFiles([string]$Destination, [string[]]$Names) {
     foreach ($name in $Names) {

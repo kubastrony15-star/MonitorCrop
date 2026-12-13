@@ -34,18 +34,27 @@ namespace MonitorCrop
                 return WithLock(() =>
                 {
                     if (files.Finished) return 0;
-                    if (files.KeepRequested) throw new InvalidOperationException(Ui.T("Unexpected confirmation before trial.", "Przedwczesne potwierdzenie próby."));
                     if (files.Armed) throw new InvalidOperationException(Ui.T("This trial is already armed. Use recovery.", "Rozpoczętą próbę można tylko odzyskać."));
-                    RecoverPending(files.Id, files.Log);
-                    TrialRequest request = files.Load();
-                    RunTrial(request, files);
-                    return files.Finished ? 0 : 1;
+                    try
+                    {
+                        if (files.KeepRequested) throw new InvalidOperationException(Ui.T("Unexpected confirmation before trial.", "Przedwczesne potwierdzenie próby."));
+                        RecoverPending(files.Id, files.Log);
+                        TrialRequest request = files.Load();
+                        RunTrial(request, files);
+                        return files.Finished ? 0 : 1;
+                    }
+                    catch (Exception ex)
+                    {
+                        // Only the owner of the display mutex may publish a terminal state.
+                        // An armed, incomplete journal must remain eligible for recovery.
+                        if (!files.Armed && !files.Finished) files.Finish(Ui.Redact(ex.Message));
+                        throw;
+                    }
                 });
             }
             catch (Exception ex)
             {
                 files.Log(ex.Message);
-                if (!files.Armed && !files.Finished) files.Finish(ex.Message);
                 return 1;
             }
         }
@@ -70,7 +79,9 @@ namespace MonitorCrop
             }
 
             files.Arm();
+            // This process owns the absolute deadline. The on-disk value is for the UI only.
             long deadline = Stopwatch.GetTimestamp() + Seconds * Stopwatch.Frequency;
+            bool saveAttempted = false;
             try
             {
                 DisplayConfiguration.Check(set(request.Candidate.Config, SetFlags.Apply, log), Ui.T("SDC_APPLY (trial)", "SDC_APPLY próby"));
@@ -85,14 +96,14 @@ namespace MonitorCrop
                     files.Ready(deadline);
                     if (WaitForKeep(request, files, deadline))
                     {
-                        Save(request, files, deadline);
+                        Save(request, files, deadline, ref saveAttempted);
                         return;
                     }
                 }
             }
             catch (Exception ex) { log(ex.Message); }
 
-            if (Rollback(request, files))
+            if (Rollback(request, files, saveAttempted))
                 files.Finish(Ui.T("Previous configuration restored.", "Przywrócono konfigurację sprzed próby."));
             else
                 throw new InvalidOperationException(Ui.T("Could not verify restoration. The recovery journal is still available.", "Nie potwierdzono przywrócenia obrazu. Zapis próby pozostaje dostępny do odzyskania."));
@@ -119,7 +130,7 @@ namespace MonitorCrop
                         source.Width, source.Height, signal.ActiveSize, signal.VSync));
                     return true;
                 }
-                Thread.Sleep(100);
+                PauseUntil(until, 100);
             }
             while (Stopwatch.GetTimestamp() < until);
             return false;
@@ -139,21 +150,35 @@ namespace MonitorCrop
                     }
                     nextCheck = Stopwatch.GetTimestamp() + Stopwatch.Frequency / 4;
                 }
-                if (request.Intent != TrialIntent.Test && files.KeepRequested && Stopwatch.GetTimestamp() < deadline) return true;
-                Thread.Sleep(50);
+                if (request.Intent != TrialIntent.Test && files.HasReadableConfirmation() && Stopwatch.GetTimestamp() < deadline) return true;
+                PauseUntil(deadline, 50);
             }
             return false;
         }
 
-        private void Save(TrialRequest request, TrialFiles files, long deadline)
+        private static void PauseUntil(long deadline, int maximumMs)
+        {
+            long remaining = deadline - Stopwatch.GetTimestamp();
+            if (remaining > 0) Thread.Sleep((int)Math.Min(maximumMs, remaining * 1000 / Stopwatch.Frequency));
+        }
+
+        private static void CheckConfirmation(TrialRequest request, TrialFiles files, long deadline)
+        {
+            if (!request.OwnerIsRunning() || !files.HasReadableConfirmation() || files.CancelRequested || Stopwatch.GetTimestamp() >= deadline)
+                throw new InvalidOperationException(Ui.T("Confirmation expired or unavailable.", "Potwierdzenie wygasło lub jest niedostępne."));
+        }
+
+        private void Save(TrialRequest request, TrialFiles files, long deadline, ref bool saveAttempted)
         {
             RequireCurrent(request.Candidate);
             if (!AllGdi(request.Candidate)) throw new InvalidOperationException(Ui.T("Desktop size changed before saving.", "Rozmiar pulpitu zmienił się przed zapisem."));
+            CheckConfirmation(request, files, deadline);
             if (request.Intent == TrialIntent.Apply) store.SaveBaseline(request);
             RequireCurrent(request.Candidate);
-            if (!request.OwnerIsRunning() || files.CancelRequested || Stopwatch.GetTimestamp() >= deadline)
-                throw new InvalidOperationException(Ui.T("Confirmation expired.", "Upłynął czas na potwierdzenie."));
+            CheckConfirmation(request, files, deadline);
             files.MarkSaving();
+            CheckConfirmation(request, files, deadline);
+            saveAttempted = true;
             DisplayConfiguration.Check(set(request.Candidate.Config, SetFlags.Apply | SetFlags.SaveToDatabase, files.Log), "SDC_SAVE_TO_DATABASE");
             RequireCurrent(request.Candidate);
             files.Finish(request.Intent == TrialIntent.Reset ? Ui.T("Original settings restored and saved.", "Przywrócono i zapisano oryginalną konfigurację monitora.") : Ui.T("Confirmed configuration saved.", "Zapisano potwierdzoną konfigurację."));
@@ -165,7 +190,7 @@ namespace MonitorCrop
             }
         }
 
-        private bool Rollback(TrialRequest request, TrialFiles files)
+        private bool Rollback(TrialRequest request, TrialFiles files, bool restoreDatabase)
         {
             for (int attempt = 0; attempt < 3; attempt++)
             {
@@ -183,11 +208,11 @@ namespace MonitorCrop
                         }
                         restore = live.With(CropPlan.RestoreMonitor(live.Config, index, request.Original.Config, request.Selected));
                     }
-                    if (files.Saving || !restore.Matches(live))
+                    if (restoreDatabase || !restore.Matches(live))
                     {
                         DisplayConfiguration.Check(set(restore.Config, SetFlags.Validate, files.Log), Ui.T("SDC_VALIDATE (restore)", "SDC_VALIDATE przywrócenia"));
                         SetFlags action = SetFlags.Apply;
-                        if (files.Saving) action |= SetFlags.SaveToDatabase;
+                        if (restoreDatabase) action |= SetFlags.SaveToDatabase;
                         DisplayConfiguration.Check(set(restore.Config, action, files.Log), Ui.T("SDC_APPLY (restore)", "SDC_APPLY przywrócenia"));
                     }
                     if (restore.Matches(read()))
@@ -208,7 +233,7 @@ namespace MonitorCrop
             foreach (TrialFiles files in store.Pending(except))
             {
                 log(Ui.T("Recovering an interrupted trial.", "Odzyskiwanie niedokończonej próby."));
-                if (!Rollback(files.Load(), files))
+                if (!Rollback(files.Load(), files, files.Saving))
                     throw new InvalidOperationException(Ui.T("Reconnect the previous display for recovery.", "Odzyskanie konfiguracji wymaga dostępu do monitora z poprzedniej próby."));
                 files.Finish(Ui.T("Recovered an interrupted trial.", "Przywrócono konfigurację z niedokończonej próby."));
             }

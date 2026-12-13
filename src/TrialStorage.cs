@@ -8,6 +8,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 
 namespace MonitorCrop
 {
@@ -165,6 +166,10 @@ namespace MonitorCrop
         internal bool Armed { get { return File.Exists(At("armed")); } }
         internal bool Finished { get { return File.Exists(At("result.bin")); } }
         internal bool KeepRequested { get { return File.Exists(At("keep")); } }
+        internal bool HasReadableConfirmation()
+        {
+            return DurableFile.Poll(At("keep"), reader => reader.ReadByte() == 1);
+        }
         internal bool CancelRequested { get { return File.Exists(At("cancel")); } }
         internal bool Saving { get { return File.Exists(At("saving")); } }
 
@@ -176,17 +181,26 @@ namespace MonitorCrop
         }
         internal void Cancel() { Mark("cancel"); }
         internal void Finish(string message) { DurableFile.Write(At("result.bin"), writer => writer.Write(message)); }
-        internal string Result() { return Finished ? DurableFile.Read(At("result.bin"), reader => reader.ReadString()) : null; }
+        internal string Result() { return DurableFile.Poll(At("result.bin"), reader => reader.ReadString()); }
         internal void Ready(long deadline) { DurableFile.Write(At("deadline.bin"), writer => writer.Write(deadline)); }
-        internal long Deadline() { return File.Exists(At("deadline.bin")) ? DurableFile.Read(At("deadline.bin"), reader => reader.ReadInt64()) : 0; }
+        internal long Deadline() { return DurableFile.Poll(At("deadline.bin"), reader => reader.ReadInt64()); }
         internal TrialRequest Load() { return DurableFile.Read(RequestPath, TrialRequest.Read); }
+
+        // The log is append-only. Unlike an immutable journal entry it must allow a live writer.
+        internal string ReadLog()
+        {
+            using (var stream = new FileStream(LogPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var reader = new StreamReader(stream, Encoding.UTF8))
+                return reader.ReadToEnd();
+        }
 
         internal void Log(string message)
         {
             try
             {
-                File.AppendAllText(LogPath, DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture) + "  " + Ui.Redact(message) + Environment.NewLine,
-                    new UTF8Encoding(false));
+                using (var stream = new FileStream(LogPath, FileMode.Append, FileAccess.Write, FileShare.Read | FileShare.Delete))
+                using (var writer = new StreamWriter(stream, new UTF8Encoding(false)))
+                    writer.WriteLine(DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture) + "  " + Ui.Redact(message));
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
@@ -196,12 +210,37 @@ namespace MonitorCrop
         private void Mark(string name)
         {
             string path = At(name);
-            if (!File.Exists(path)) DurableFile.Write(path, writer => writer.Write((byte)1));
+            if (File.Exists(path)) return;
+            try { DurableFile.Write(path, writer => writer.Write((byte)1)); }
+            catch (IOException ex)
+            {
+                // Two cancellation signals may publish the same immutable marker.
+                if ((ex.HResult != unchecked((int)0x80070050) && ex.HResult != unchecked((int)0x800700B7)) || !File.Exists(path)) throw;
+            }
         }
     }
 
     internal static class DurableFile
     {
+        internal static bool IsBusy(IOException error)
+        {
+            return error.HResult == unchecked((int)0x80070020) || // ERROR_SHARING_VIOLATION
+                   error.HResult == unchecked((int)0x80070021);   // ERROR_LOCK_VIOLATION
+        }
+
+        private static T RetryConflict<T>(Func<T> operation)
+        {
+            for (int attempt = 0; ; attempt++)
+            {
+                try { return operation(); }
+                catch (IOException ex)
+                {
+                    if (!IsBusy(ex) || attempt >= 4) throw;
+                    Thread.Sleep(4 << attempt); // 4 + 8 + 16 + 32 ms, for required I/O only.
+                }
+            }
+        }
+
         internal static void Write(string path, Action<BinaryWriter> write, bool replace = false)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
@@ -216,15 +255,42 @@ namespace MonitorCrop
                     writer.Flush();
                     stream.Flush(true);
                 }
-                if (replace && File.Exists(path)) File.Replace(temporary, path, null);
-                else File.Move(temporary, path);
+                RetryConflict(() =>
+                {
+                    if (replace && File.Exists(path)) File.Replace(temporary, path, null);
+                    else File.Move(temporary, path);
+                    return true;
+                });
             }
             finally { if (File.Exists(temporary)) File.Delete(temporary); }
         }
 
         internal static T Read<T>(string path, Func<BinaryReader, T> read)
         {
-            using (var reader = new BinaryReader(File.OpenRead(path), Encoding.UTF8))
+            return RetryConflict(() => ReadOnce(path, read));
+        }
+
+        // Optional signals are polled again by the caller. Never sleep in the watchdog loop.
+        // An unavailable signal cannot grant permission to persist a configuration.
+        internal static T Poll<T>(string path, Func<BinaryReader, T> read)
+        {
+            if (!File.Exists(path)) return default(T);
+            try { return ReadOnce(path, read); }
+            catch (FileNotFoundException) { return default(T); }
+            catch (DirectoryNotFoundException) { return default(T); }
+            catch (IOException ex)
+            {
+                if (!IsBusy(ex)) throw;
+                return default(T);
+            }
+        }
+
+        private static T ReadOnce<T>(string path, Func<BinaryReader, T> read)
+        {
+            // Windows can expose the new name before the rename handle releases DELETE.
+            // Share DELETE, but never allow in-place writers on a published snapshot.
+            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
+            using (var reader = new BinaryReader(stream, Encoding.UTF8))
             {
                 if (reader.BaseStream.Length > 256 * 1024) throw new InvalidDataException(Ui.T("Backup exceeds the size limit.", "Kopia konfiguracji przekracza dozwolony rozmiar."));
                 T result = read(reader);

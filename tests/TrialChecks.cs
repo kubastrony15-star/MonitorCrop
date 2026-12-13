@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace MonitorCrop
 {
-    internal static class TrialChecks
+    internal static partial class TrialChecks
     {
         [STAThread]
         private static int Main(string[] args)
@@ -21,13 +21,17 @@ namespace MonitorCrop
             try
             {
                 DisplayNative.VerifyAbi();
+                if (args.Length == 1 && args[0] == "--exit") return 0;
                 if (args.Length == 2 && args[0] == "--owner") return StartOwner(args[1]);
+                if (args.Length > 2 && args[0] == "--hold") return HoldFiles(args);
                 Fixture fixture = new Fixture();
                 VerifyPlan(fixture);
                 string root = Path.Combine(args[0], "state", Path.GetRandomFileName());
                 VerifyProfile(root, fixture);
                 VerifyLongBackup(root);
                 if (args.Length == 2 && args[1] == "--ui") return CheckUi(root, args[0]);
+                VerifyFileSharing(root, fixture);
+                VerifyFormClose(root, fixture);
                 VerifyTimeout(root, fixture);
                 VerifyOwnerExit(root, fixture);
                 VerifyKeepAndReset(root, fixture);
@@ -39,7 +43,7 @@ namespace MonitorCrop
                 Console.WriteLine("Geometry, timeout, owner death, confirmed save, reset, rejected validation, invalid readback and journal recovery passed.");
                 return 0;
             }
-            catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+            catch (Exception ex) { Console.Error.WriteLine("HRESULT=0x{0:X8} {1}", ex.HResult, ex); return 1; }
         }
 
         private static void VerifyLongBackup(string root)
@@ -182,6 +186,10 @@ namespace MonitorCrop
                 inputs[0].Value = full.Width - 1;
                 inputs[2].Value = 1;
                 Assert(!apply.Enabled && !test.Enabled && Field<Label>(form, "desktop").Text.Length == 0, "stale validation");
+                inputs[0].Value = inputs[2].Value = 0;
+                VerifyResultUi(form, root, true);
+                VerifyResultUi(form, root, false);
+                Console.WriteLine("Temporary and persistent result locks handled without starting recovery.");
                 form.Close();
             }
             Console.WriteLine("UI checks passed. No live apply was requested.");
@@ -209,10 +217,22 @@ namespace MonitorCrop
             var display = new SimulatedDisplay(fixture.Original);
             TrialFiles files = store.Create(fixture.Request(TrialIntent.Apply));
             var elapsed = Stopwatch.StartNew();
-            Assert(display.Engine(store).Run(files) == 0, "timeout run failed");
+            Task<int> run = Task.Run(() => display.Engine(store).Run(files));
+            WaitForReady(files);
+            long deadline = files.Deadline();
+            Assert(TrialEngine.Seconds == 15 && deadline <= Stopwatch.GetTimestamp() + 15 * Stopwatch.Frequency, "watchdog budget changed");
+            using (var locked = new FileHolder("exclusive", Path.Combine(files.DirectoryPath, "deadline.bin")))
+            {
+                files.Keep();
+                Assert(!files.KeepRequested && files.Deadline() == 0, "unreadable deadline accepted");
+                Assert(run.Wait(18000) && run.Result == 0, "locked deadline prevented rollback");
+            }
             Assert(elapsed.Elapsed.TotalSeconds >= 14.8 && elapsed.Elapsed.TotalSeconds < 23, "15-second timeout missed");
+            Assert(display.RestoredAt >= deadline && display.RestoredAt - deadline < Stopwatch.Frequency, "rollback missed deadline");
             Assert(display.Live.Matches(fixture.Original) && !display.Saved && !store.HasBaseline(fixture.Second.DevicePath), "timeout wrote permanent settings");
-            Console.WriteLine("Unconfirmed change rolled back after " + elapsed.Elapsed.TotalSeconds.ToString("0.00") + " s.");
+            Console.WriteLine("Locked deadline rollback after {0:F3} s. Delay from due time {1:F2} ms.",
+                (display.RestoredAt - display.AppliedAt) / (double)Stopwatch.Frequency,
+                (display.RestoredAt - deadline) * 1000.0 / Stopwatch.Frequency);
         }
 
         private static void VerifyOwnerExit(string root, Fixture fixture)
@@ -234,8 +254,11 @@ namespace MonitorCrop
                     Task<int> run = Task.Run(() => display.Engine(store).Run(files));
                     WaitForReady(files);
                     Assert(display.Live.Matches(fixture.Candidate) && !display.Saved, "owner test was not applied temporarily");
-                    owner.Kill();
-                    Assert(run.Wait(5000) && run.Result == 0 && display.Live.Matches(fixture.Original) && !display.Saved, "owner death did not restore display");
+                    using (var locked = new FileHolder("exclusive", Path.Combine(files.DirectoryPath, "deadline.bin"), files.RequestPath))
+                    {
+                        owner.Kill();
+                        Assert(run.Wait(5000) && run.Result == 0 && display.Live.Matches(fixture.Original) && !display.Saved, "owner death did not restore display");
+                    }
                 }
                 finally { if (!owner.HasExited) owner.Kill(); }
             }
@@ -308,6 +331,11 @@ namespace MonitorCrop
             TrialFiles files = store.Create(fixture.Request(TrialIntent.Test));
             files.Arm();
             var display = new SimulatedDisplay(fixture.Candidate);
+            using (var blocked = new FileHolder("exclusive", files.RequestPath))
+            {
+                Assert(display.Engine(store).Recover(delegate { }) != 0 && !files.Finished && store.Pending(Guid.Empty).Any(),
+                    "locked request lost its recovery journal");
+            }
             Assert(display.Engine(store).Recover(Console.WriteLine) == 0, "journal recovery failed");
             Assert(files.Finished && display.Live.Matches(fixture.Original) && !display.Saved, "journal recovery did not restore the original state");
         }
@@ -324,6 +352,7 @@ namespace MonitorCrop
         {
             internal volatile DisplaySnapshot Live;
             internal volatile bool Saved;
+            internal long AppliedAt, RestoredAt;
 
             internal SimulatedDisplay(DisplaySnapshot initial) { Live = initial; }
 
@@ -331,7 +360,12 @@ namespace MonitorCrop
             {
                 return new TrialEngine(store, () => Live, (snapshot, index) => readback, (config, action, log) =>
                 {
-                    if ((action & SetFlags.Apply) != 0) Live = Live.With(config);
+                    if ((action & SetFlags.Apply) != 0)
+                    {
+                        if (AppliedAt == 0) AppliedAt = Stopwatch.GetTimestamp();
+                        else RestoredAt = Stopwatch.GetTimestamp();
+                        Live = Live.With(config);
+                    }
                     if ((action & SetFlags.SaveToDatabase) != 0) Saved = true;
                     log(action.ToString());
                     return 0;

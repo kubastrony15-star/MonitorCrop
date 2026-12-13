@@ -26,7 +26,9 @@ Aby zbudować program, otwórz 64-bitowy PowerShell w katalogu głównym sklonow
 .\bin\x64\MonitorCrop.exe
 ```
 
-`test.ps1` używa symulowanych monitorów i osobnego katalogu prób. Polecenie `.\test.ps1 -UI` dodatkowo odczytuje rzeczywiste ekrany, sprawdza edytor i waliduje konfigurację bez jej zastosowania. Zrzuty z testu zostają w `bin\checks`. Polecenie `.\release.ps1` kompiluje program, uruchamia testy i tworzy lokalne archiwa w `dist`. Niczego nie publikuje.
+Podstawowe testy korzystają z symulowanych monitorów i osobnego katalogu prób. Polecenie `.\test.ps1 -Repeat 30` wykonuje 30 kolejnych przebiegów. Każdy obejmuje rzeczywiste odliczanie 15 sekund, blokady plików, zamknięcie okna i przerwanie procesu nadrzędnego. Całość zajmuje około dziesięciu minut. Pierwszy błąd zatrzymuje serię.
+
+Oddzielne polecenie `.\test.ps1 -UI` sprawdza edytor, zmianę języka oraz krótką i długą blokadę pliku z wynikiem. Odczytuje rzeczywiste ekrany i waliduje konfigurację bez jej zastosowania. Zrzuty z testu zostają w `bin\checks`. Polecenie `.\release.ps1` kompiluje program, uruchamia podstawowe testy i tworzy lokalne archiwa w `dist`. Niczego nie publikuje.
 
 Opcjonalny autostart dla wszystkich użytkowników jest dostępny po kompilacji. Sprawdź `.\autostart.ps1 -Action Status`. W 64-bitowym PowerShell uruchomionym jako administrator parametr `-Action Enable` kopiuje EXE do Program Files i rejestruje otwieranie okna po zalogowaniu. Parametr `-Action Disable` usuwa wpis autostartu i pozostawia zainstalowany plik. Autostart nie włącza skrótów automatycznie.
 
@@ -57,6 +59,7 @@ Jeśli brakuje dokładnego rozmiaru, możesz skorzystać z osobnego narzędzia [
 ## Odzyskiwanie obrazu
 
 - **Podczas próby** nie potwierdzaj nieprawidłowego obrazu. Zaczekaj na automatyczny powrót lub naciśnij Esc w aktywnym oknie programu. Pozostaw monitor podłączony. Proces zabezpieczający uruchamia się niezależnie z tego samego EXE.
+- **Przy blokadzie pliku** potwierdzenie pozostaje niedostępne, dopóki nie można odczytać czasu próby. Proces zabezpieczający korzysta z własnego zegara. Blokada pliku z wynikiem po zakończeniu próby może opóźnić komunikat. Przed kolejną próbą sprawdź bieżący obraz.
 - **Po przerwaniu próby** podłącz z powrotem te same ekrany i otwórz MonitorCrop na tym samym koncie i w tej samej sesji Windows. Program podejmie próbę odzyskania układu z dziennika. Można też uruchomić `.\MonitorCrop.exe --recover`. To polecenie obsługuje przerwane próby. Po zatrzymaniu obu procesów lub zawieszeniu Windows termin 15 sekund nie jest gwarantowany.
 - **Po zatwierdzeniu ustawień** wybierz ekran, kliknij **Reset**, sprawdź obraz i wybierz **Zachowaj**. Potrzebna jest kopia sprzed pierwszej zatwierdzonej zmiany danego urządzenia. Potwierdzony Reset usuwa tę kopię. Po przepięciu monitora Windows może nadać mu inny identyfikator.
 - Gdy obraz pozostaje nieczytelny, użyj drugiego ekranu lub [ustawień uruchamiania Windows](https://support.microsoft.com/en-us/windows/experience/startup-boot/windows-startup-settings), aby włączyć niską rozdzielczość lub tryb awaryjny. Przywróć działającą rozdzielczość Windows. Zmiany w SRE wycofaj osobno.

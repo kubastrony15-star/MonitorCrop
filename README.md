@@ -26,7 +26,9 @@ To build from a checkout or extracted source archive, open 64-bit PowerShell in 
 .\bin\x64\MonitorCrop.exe
 ```
 
-`test.ps1` uses simulated displays and an isolated test directory. `.\test.ps1 -UI` additionally reads the local displays, exercises the editor and validates a candidate without applying it. Its screenshots stay in `bin\checks`. `.\release.ps1` builds, tests and creates local archives under `dist`. It never publishes.
+The default test suite uses simulated displays in an isolated directory. Run `.\test.ps1 -Repeat 30` for 30 consecutive runs. Each run uses the real 15-second countdown and checks recovery with locked files, a closed window and a terminated owner process. Allow about ten minutes. The suite stops on the first failure.
+
+Run `.\test.ps1 -UI` separately to test the editor, language switch and handling of a temporarily or persistently locked result. It reads the local displays and validates a candidate without applying it. Screenshots stay in `bin\checks`. The `.\release.ps1` script builds, runs the default suite and creates local archives under `dist`. It never publishes.
 
 Optional all-users startup is available from the source directory after building. Check `.\autostart.ps1 -Action Status`. In an elevated 64-bit PowerShell, `-Action Enable` copies the EXE into Program Files and registers the GUI at sign-in. `-Action Disable` removes the startup entry. It leaves the installed file in place. Startup does not automatically apply a shortcut.
 
@@ -57,6 +59,7 @@ If the exact source size is missing, consider [Scaled Resolution Editor (SRE) by
 ## Recover the picture
 
 - **During a trial**, do not confirm a bad image. Wait for automatic rollback or press Esc with the app focused. Keep the display connected. The worker runs from the same EXE in a separate process.
+- **If a trial file is busy**, confirmation stays disabled while the countdown is unreadable. The worker keeps its own deadline. A busy result file after the trial may delay the status message. Check the current picture before trying again.
 - **After an interruption**, reconnect the same displays and reopen MonitorCrop under the same Windows account and session. The app attempts recovery from an unfinished journal. You can also run `.\MonitorCrop.exe --recover`. This command handles interrupted trials, not a confirmed configuration. If both processes are killed or Windows stops responding, the 15-second deadline cannot be guaranteed.
 - **After keeping changes**, select the display, click **Reset**, verify the restored image and click **Keep changes**. Reset needs the original snapshot saved before the first confirmed crop for that device. A confirmed reset clears that snapshot. Windows may identify a reconnected panel differently.
 - If the picture stays unusable, use another display or [Windows Startup Settings](https://support.microsoft.com/en-us/windows/experience/startup-boot/windows-startup-settings) to reach low-resolution video or Safe Mode. Restore a known working Windows resolution and undo any SRE change separately.
