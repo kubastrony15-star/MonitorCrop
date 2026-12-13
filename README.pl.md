@@ -1,24 +1,78 @@
 # <img src="docs/logo.png" width="40" height="40" alt=""> MonitorCrop
 
-**v0.1.0-beta** · Windows 11 x64 · Polski / [English](README.md) · [FAQ](FAQ.pl.md) · [GPL-3.0-only](LICENSE)
+**v0.1.0-beta** · Windows 11 x64 · [English](README.md) · [FAQ](FAQ.pl.md) · [Wydania](https://github.com/kubastrony15-star/MonitorCrop/releases)
 
-Przenieś pulpit Windows na sprawną część monitora. Ustaw cztery marginesy w pikselach albo zapisz własną rozdzielczość i położenie obrazu jako przycisk. Program prosi Windows o mniejszy pulpit z mapowaniem **1:1** w obrębie bieżącego sygnału. Kursor i pasek zadań korzystają z nowych granic pulpitu. Kreskowanie widać wyłącznie w podglądzie aplikacji.
+MonitorCrop to mały program dla monitorów z uszkodzoną krawędzią lub narożnikiem. Zamiast rozciągać obraz albo chować część paska zadań, przenosi pulpit na sprawny obszar ekranu w obrębie dotychczasowego sygnału.
 
-![MonitorCrop z przykładowym skrótem użytkownika, czterema marginesami i podglądem](docs/monitorcrop-pl.png)
+Projekt zaczął się od uszkodzonego monitora AOC 240 Hz. Po odcięciu 322 kolumn z lewej strony pozostałe 1598 × 1080 pikseli można było wykorzystać jako normalny pulpit, bez zmiany sygnału 1920 × 1080 i odświeżania.
 
-Na ilustracji widać skrót utworzony przez użytkownika na skonfigurowanym wcześniej ekranie. Po pierwszym uruchomieniu wszystkie miejsca na skróty są puste. Edytor odczytuje bieżącą konfigurację monitora.
+![MonitorCrop z ustawionym lewym marginesem](docs/monitorcrop-pl.png)
 
-## Zanim zaczniesz
+- Przycinanie z każdej z czterech stron.
+- Zachowanie parametrów sygnału i mapowania 1:1, jeśli sterownik na to pozwala.
+- Zapisywanie własnych rozdzielczości i przesunięć jako skrótów.
+- Test ustawień z automatycznym cofnięciem.
+- Interfejs po polsku i angielsku.
 
-- Zapisz pracę. Zmiana trybu może chwilowo wygasić obraz lub przesunąć okna. Szczególnie przy jednym ekranie przygotuj drugi sposób dostępu do Windows.
-- Potrzebujesz lokalnej sesji Windows 11 x64 i .NET Framework 4.8 lub nowszego. Ekran musi mieć osobne źródło obrazu. Przy kilku monitorach wybierz **Rozszerz**. Sterownik musi udostępniać wirtualny obraz pulpitu, potrzebną rozdzielczość źródłową i zaakceptować układ.
-- **W grach wybierz pełny ekran bez ramek.** W naszym teście wyłączny tryb pełnoekranowy DXGI usuwał przesunięcie i rozciągał obraz. Szczegóły są w tabeli na końcu.
+## Pobieranie i wymagania
 
-## Instalacja i kompilacja
+Pobierz paczkę Windows x64 i plik `SHA256SUMS.txt` z zakładki [Wydania](https://github.com/kubastrony15-star/MonitorCrop/releases). Sprawdź sumę SHA-256 archiwum, rozpakuj je i uruchom `MonitorCrop.exe`. Nie trzeba instalować programu ani zwykle nadawać mu uprawnień administratora. Beta nie ma podpisu cyfrowego; w paczce są też odpowiadające jej źródła.
 
-Repozytorium zawiera kod źródłowy. Jeśli masz paczkę przenośną, sprawdź jej sumę SHA-256, rozpakuj `MonitorCrop-v0.1.0-beta-win-x64.zip` i uruchom `MonitorCrop.exe` jako zwykły użytkownik. EXE działa samodzielnie. W paczce znajdziesz też licencję, instrukcje i odpowiadające mu źródła. Wersja beta nie ma podpisu cyfrowego.
+Potrzebujesz Windows 11 x64, .NET Framework 4.8 lub nowszego i lokalnej sesji pulpitu. Przy kilku ekranach wybierz tryb **Rozszerz**, nie Duplikuj. Sterownik musi obsługiwać potrzebną rozdzielczość i wirtualny obraz pulpitu.
 
-Aby zbudować program, otwórz 64-bitowy PowerShell w katalogu głównym sklonowanego repozytorium lub rozpakowanych źródeł. Kompilacja korzysta z kompilatora C# dla .NET Framework x64, WinForms oraz System.Drawing dostępnych w Windows. Skrypty nie pobierają pakietów.
+## Ustawienie obrazu
+
+1. Zapisz pracę i przygotuj drugi sposób dostępu do Windows, szczególnie jeśli masz tylko jeden ekran.
+2. Wybierz uszkodzony monitor, wpisz marginesy w fizycznych pikselach, sprawdź podgląd i kliknij **Sprawdź**.
+3. Wybierz **Test**. Sprawdź rzeczywisty obraz, krawędzie, kursor, pasek zadań i proporcje. Test nie zapisuje układu na stałe.
+4. Jeśli wszystko wygląda dobrze, kliknij **Zastosuj**, a następnie **Zachowaj** przed końcem odliczania.
+
+Limit 15 sekund rozpoczyna się tuż przed zmianą trybu. Weryfikacja zajmuje część tego czasu. Osobny proces próbuje przywrócić poprzedni układ, gdy nie potwierdzisz zmiany, zamkniesz program lub zmieni się geometria obrazu. Aby cofnąć próbę wcześniej, naciśnij **Esc** w aktywnym oknie albo kliknij **Cofnij teraz**. Próba na monitorze głównym wymaga dodatkowego potwierdzenia.
+
+Dla przykładu z AOC wystarczy ustawić lewy margines na 322, pozostałe na zero. Możesz też wybrać **+ Dodaj skrót**, wpisać 1598 × 1080 i wybrać **Do prawej u góry** (X = 322, Y = 0). Dla każdego rozmiaru sygnału są trzy miejsca na skróty. Pod **•••** można je edytować i usuwać. Skrót wczytuje i sprawdza ustawienia, ale sam ich nie stosuje. Przy pierwszym uruchomieniu wszystkie miejsca są puste.
+
+## Brak rozdzielczości lub błąd 31
+
+Nie każdy sterownik udostępnia dowolny rozmiar pulpitu. Jeśli brakuje dokładnej rozdzielczości, może pomóc [Scaled Resolution Editor (SRE) autorstwa ToastyX](https://www.monitortests.com/forum/Thread-Scaled-Resolution-Editor-SRE). To osobny program zmieniający ustawienia sterownika; może wymagać uprawnień administratora.
+
+1. Zanotuj rozmiar pulpitu w MonitorCrop, zapisz pracę i zamknij program po zakończeniu próby.
+2. W SRE wybierz GPU obsługujące monitor i wyeksportuj kopię dotychczasowej listy.
+3. Dodaj dokładną szerokość i wysokość pulpitu. Nie usuwaj istniejących pozycji i nie zmieniaj parametrów fizycznego sygnału.
+4. Zapisz zmiany, zrestartuj Windows i sprawdź rozdzielczość w MonitorCrop.
+
+Aby wycofać zmiany, zaimportuj kopię albo użyj opcji Default w SRE i uruchom system ponownie. Aktualizacja sterownika może zresetować listę. MonitorCrop nie instaluje SRE i nie modyfikuje jego ustawień.
+
+Błąd 31 jest ogólny: nawet dostępna rozdzielczość może nie przejść walidacji. Sprawdź wynik API w Diagnostyce, zamiast wymuszać odrzucony tryb. Autor SRE wymienia AMD/ATI i NVIDIA, ale nie Intel. Nie jest to lista kompatybilności MonitorCrop.
+
+## Odzyskiwanie obrazu
+
+- Jeżeli obraz zniknie podczas próby, zostaw monitor podłączony i nie zatwierdzaj zmiany. Poczekaj na cofnięcie albo naciśnij Esc w aktywnym oknie aplikacji.
+- Po przerwaniu próby podłącz te same ekrany i otwórz MonitorCrop na tym samym koncie oraz w tej samej sesji Windows. Możesz też uruchomić `MonitorCrop.exe --recover`.
+- Po zapisaniu ustawień użyj **Reset**, sprawdź obraz i potwierdź przywrócenie. Reset wymaga kopii sprzed pierwszego zatwierdzonego przycięcia zapisanej na tym koncie. Po udanym potwierdzeniu usuwa kopię.
+- Jeżeli odzyskiwanie nie działa, użyj drugiego ekranu lub [ustawień uruchamiania Windows](https://support.microsoft.com/en-us/windows/experience/startup-boot/windows-startup-settings), aby włączyć niską rozdzielczość lub tryb awaryjny. Zmiany SRE wycofaj osobno.
+
+Blokada pliku odliczania nie zatrzymuje zegara procesu przywracającego. Nieczytelne potwierdzenie nie pozwala zapisać ustawień. Cofnięcie w ciągu 15 sekund nie jest gwarantowane, gdy zawiesi się Windows, sterownik lub proces odzyskiwania.
+
+Przed usunięciem programu przywróć zapisane przycięcie do poprzedniego stanu i wyłącz ewentualny autostart. Zachowaj lokalną kopię do czasu odzyskania obrazu.
+
+## Potwierdzony sprzęt i ograniczenia
+
+Testy na jednym komputerze z Windows 11 x64 (kompilacja 26300, Radeon RX 7600 XT, sterownik 32.0.32029.2010) i dwoma ekranami w trybie rozszerzonym.
+
+| Monitor | Wynik |
+| --- | --- |
+| AOC C27G2ZE (27G2G8), HDMI, 1920 × 1080 @ 240 Hz | 1598 × 1080 przy X = 322, Y = 0, mapowanie 1:1 po dodaniu rozdzielczości w SRE. |
+| AOC G2490W1G4, DisplayPort, 1920 × 1080 @ 144 Hz | Bez zmian podczas przycinania. Nie testowano jego przycinania. |
+
+Ręczne testy bety 13 grudnia 2026 r. potwierdziły zachowanie przycięcia po restarcie Windows, odłączeniu zasilania monitora i zalogowaniu na inne konto lokalne bez otwierania MonitorCrop. Zadziałały również cofnięcie po 15 sekundach i Reset. W teście prototypu D3D11 bez ramek obraz miał poprawne proporcje i widoczne wszystkie cztery krawędzie.
+
+To wyniki dla jednego zestawu. Inne GPU, monitory i praca z pojedynczym ekranem nie zostały potwierdzone na rzeczywistym sprzęcie. Planowane są testy NVIDIA; Intel nie był testowany. Program nie obsługuje ekranów obróconych, sklonowanych ani układów wymagających przesunięcia innego monitora.
+
+**W grach wybieraj pełny ekran bez ramek.** Wyłączny pełny ekran DXGI w teście usuwał przesunięcie i rozciągał obraz, a przycięcie nie wracało automatycznie po wyjściu. W razie potrzeby ponownie sprawdź i zastosuj skrót.
+
+## Kompilacja ze źródeł
+
+Uruchom 64-bitowy PowerShell w katalogu projektu:
 
 ```powershell
 .\build.ps1
@@ -26,63 +80,10 @@ Aby zbudować program, otwórz 64-bitowy PowerShell w katalogu głównym sklonow
 .\bin\x64\MonitorCrop.exe
 ```
 
-Podstawowe testy korzystają z symulowanych monitorów i osobnego katalogu prób. Polecenie `.\test.ps1 -Repeat 30` wykonuje 30 kolejnych przebiegów. Każdy obejmuje rzeczywiste odliczanie 15 sekund, blokady plików, zamknięcie okna i przerwanie procesu nadrzędnego. Całość zajmuje około dziesięciu minut. Pierwszy błąd zatrzymuje serię.
-
-Oddzielne polecenie `.\test.ps1 -UI` sprawdza edytor, zmianę języka oraz krótką i długą blokadę pliku z wynikiem. Odczytuje rzeczywiste ekrany i waliduje konfigurację bez jej zastosowania. Zrzuty z testu zostają w `bin\checks`. Polecenie `.\release.ps1` kompiluje program, uruchamia podstawowe testy i tworzy lokalne archiwa w `dist`. Niczego nie publikuje.
-
-Opcjonalny autostart dla wszystkich użytkowników jest dostępny po kompilacji. Sprawdź `.\autostart.ps1 -Action Status`. W 64-bitowym PowerShell uruchomionym jako administrator parametr `-Action Enable` kopiuje EXE do Program Files i rejestruje otwieranie okna po zalogowaniu. Parametr `-Action Disable` usuwa wpis autostartu i pozostawia zainstalowany plik. Autostart nie włącza skrótów automatycznie.
-
-## Ustawienie obrazu
-
-1. Wybierz uszkodzony monitor. Sprawdź numer, nazwę, rozmiar sygnału i aktualne odświeżanie. Po zmianie połączenia kliknij **Odśwież**. Przed próbą na ekranie głównym pojawia się dodatkowe pytanie.
-2. Wpisz marginesy **Lewy**, **Górny**, **Prawy** i **Dolny** w fizycznych pikselach. Przycisk **Wyzeruj** ustawia zera w edytorze. Szerokość pulpitu to szerokość sygnału pomniejszona o lewy i prawy margines. Analogicznie program liczy wysokość.
-3. Możesz też wybrać **+ Dodaj skrót**. Wpisz nazwę, szerokość i wysokość. Wybierz wyrównanie lub wpisz przesunięcie od lewej i od góry. Dla sygnału 1920 × 1080 i 322 uszkodzonych kolumn z lewej wpisz 1598 × 1080 i wybierz **Do prawej u góry**. Sprawdź X = 322 i Y = 0. **Zapisz skrót** zapisuje przycisk lokalnie i uruchamia walidację. Pod **•••** możesz go zmienić lub usunąć.
-4. Dla każdego rozmiaru sygnału masz trzy miejsca na skróty. Na Twoim koncie Windows są one wspólne dla ekranów o tym samym rozmiarze sygnału. Kliknięcie skrótu wczytuje wymiary i sprawdza wybrany monitor. Obraz pozostaje bez zmian.
-5. Przy ręcznej edycji kliknij **Sprawdź**. Windows waliduje układ bieżący i proponowany przez `SDC_VALIDATE`. Zmiana pola unieważnia wynik. Program nie podmienia odrzuconej rozdzielczości na węższą. Jeśli ustawienia są już aktywne, Test i Zastosuj pozostają niedostępne.
-6. Wybierz **Test**. Na monitorze sprawdź wszystkie krawędzie, ruch kursora, pasek zadań i proporcje okręgu. Po 15 sekundach osobny proces przywróci poprzedni układ. **Esc** lub **Cofnij teraz** kończy próbę wcześniej. Test nie zapisuje ustawień na stałe.
-7. Aby zachować zmianę, wybierz **Zastosuj**, sprawdź obraz i kliknij **Zachowaj** podczas odliczania. Limit 15 sekund rozpoczyna się tuż przed zastosowaniem trybu. Weryfikacja zajmuje część tego czasu. Po upływie limitu, utracie geometrii lub zamknięciu interfejsu proces zabezpieczający cofa próbę. Dopiero potwierdzenie pozwala na zapis w bazie Windows.
-
-Przyciskiem **EN** lub **PL** zmienisz język. Program zapamięta wybór na Twoim koncie Windows.
-
-## Brak rozdzielczości lub błąd 31
-
-MonitorCrop sprawdza listę rozmiarów pulpitu zwróconą przez `EnumDisplaySettingsExW`. Obecność rozmiaru na liście nie gwarantuje akceptacji przy danym sygnale. Brak dostępu do listy jest sygnalizowany osobno. Kod 31 jest ogólny. W oknie **Diagnostyka** znajdziesz nazwy API, flagi i kody wyników.
-
-Jeśli brakuje dokładnego rozmiaru, możesz skorzystać z osobnego narzędzia [Scaled Resolution Editor (SRE) autorstwa ToastyX](https://www.monitortests.com/forum/Thread-Scaled-Resolution-Editor-SRE). SRE zmienia ustawienia sterownika i może wymagać uprawnień administratora. Autor wymienia karty AMD/ATI i NVIDIA oraz wyklucza Intel. Ta lista dotyczy wyłącznie SRE.
-
-1. Zanotuj żądany rozmiar **pulpitu** w MonitorCrop. Zapisz pracę, zaczekaj na koniec próby i zamknij program.
-2. Pobierz SRE od autora. Wybierz kartę obsługującą uszkodzony ekran. Zapisz kopię listy przyciskiem **Export**.
-3. Dodaj dokładną szerokość i wysokość do listy rozdzielczości skalowanych. Zachowaj istniejące wpisy, parametry fizycznego sygnału i odświeżanie.
-4. Wybierz **OK**, uruchom Windows ponownie i otwórz MonitorCrop. Wybierz monitor, kliknij **Sprawdź** i wykonaj **Test**. Aktualizacja sterownika może zresetować listę.
-5. Aby wycofać zmianę SRE, zaimportuj kopię lub wybierz **Default** w SRE i uruchom Windows ponownie. W razie potrzeby użyj trybu awaryjnego. MonitorCrop nie instaluje SRE, nie edytuje tej listy ani firmware.
-
-## Odzyskiwanie obrazu
-
-- **Podczas próby** nie potwierdzaj nieprawidłowego obrazu. Zaczekaj na automatyczny powrót lub naciśnij Esc w aktywnym oknie programu. Pozostaw monitor podłączony. Proces zabezpieczający uruchamia się niezależnie z tego samego EXE.
-- **Przy blokadzie pliku** potwierdzenie pozostaje niedostępne, dopóki nie można odczytać czasu próby. Proces zabezpieczający korzysta z własnego zegara. Blokada pliku z wynikiem po zakończeniu próby może opóźnić komunikat. Przed kolejną próbą sprawdź bieżący obraz.
-- **Po przerwaniu próby** podłącz z powrotem te same ekrany i otwórz MonitorCrop na tym samym koncie i w tej samej sesji Windows. Program podejmie próbę odzyskania układu z dziennika. Można też uruchomić `.\MonitorCrop.exe --recover`. To polecenie obsługuje przerwane próby. Po zatrzymaniu obu procesów lub zawieszeniu Windows termin 15 sekund nie jest gwarantowany.
-- **Po zatwierdzeniu ustawień** wybierz ekran, kliknij **Reset**, sprawdź obraz i wybierz **Zachowaj**. Potrzebna jest kopia sprzed pierwszej zatwierdzonej zmiany danego urządzenia. Potwierdzony Reset usuwa tę kopię. Po przepięciu monitora Windows może nadać mu inny identyfikator.
-- Gdy obraz pozostaje nieczytelny, użyj drugiego ekranu lub [ustawień uruchamiania Windows](https://support.microsoft.com/en-us/windows/experience/startup-boot/windows-startup-settings), aby włączyć niską rozdzielczość lub tryb awaryjny. Przywróć działającą rozdzielczość Windows. Zmiany w SRE wycofaj osobno.
-- Przed odinstalowaniem przywróć obraz i wyłącz ewentualny autostart. Zamknij program i usuń jego pliki. Zachowaj dane lokalne do czasu odzyskania obrazu.
-
-## Potwierdzony sprzęt i ograniczenia
-
-Poniższe wyniki pochodzą z chronionych prób prototypu oraz późniejszych ręcznych testów bety na **jednym zestawie**. Beta przeszła też osobne testy walidacji i symulowanego przywracania. Sam wynik API nie potwierdza wyglądu obrazu na innym panelu.
-
-| Konfiguracja | Wynik |
-|---|---|
-| Windows 11 x64, kompilacja 26300, Radeon RX 7600 XT, sterownik 32.0.32029.2010 | Dwa aktywne ekrany w trybie rozszerzonym |
-| AOC C27G2ZE (27G2G8), HDMI, 1920 × 1080 przy 240 Hz | Po dodaniu rozmiaru w SRE uzyskano 1598 × 1080 przy X = 322 i Y = 0, bez skalowania. Zgodne 117 odczytów pulpitu. Na planszy D3D11 bez ramek użytkownik widział wszystkie krawędzie i równy okrąg. |
-| AOC G2490W1G4, DisplayPort, 1920 × 1080 przy 144 Hz | Główny ekran pozostał bez zmian. Nie testowano jego przycinania. |
-| Szerokości 1598, 1596 i 1592 przy wysokości 1080 i 60, 120, 144, 240 Hz | Windows zaakceptował walidację z wyrównaniem do prawej. Z tych kombinacji na panelu zastosowano tylko 1598 × 1080 przy 240 Hz. |
-| Wyłączny pełny ekran DXGI, własny program D3D11 | Włączyło się rozciąganie i X = 0. Tymczasowe przesunięcie nie wróciło po wyjściu. Wybieraj pełny ekran bez ramek. W razie potrzeby po wyjściu z gry ponownie sprawdź i zastosuj skrót. |
-
-13 grudnia 2026 r. ręczne testy na tym samym zestawie dwóch monitorów potwierdziły zachowanie przycięcia 1598 × 1080 przy 240 Hz po odłączeniu i ponownym podłączeniu zasilania monitora, ponownym uruchomieniu Windows i zalogowaniu na inne lokalne konto Windows, bez ponownego otwierania MonitorCrop. Zadziałały również automatyczne przywrócenie po 15 sekundach w trybie Test oraz Reset do natywnej rozdzielczości. Główny ekran pozostał bez zmian podczas testu przycięcia. To wyniki dla tego zestawu, a nie gwarancja dla innych sterowników i konfiguracji. Skróty i dane odzyskiwania nadal są przypisane do konta użytkownika.
-
-Brakuje potwierdzenia na innym sprzęcie, złączach, w konkretnych grach i na pojedynczym monitorze. Program nie obsługuje przycinania sklonowanego źródła ani obróconego ekranu. Odrzuca układy, w których zachowanie ciągłości pulpitu wymagałoby przestawienia innego monitora. Sterownik może odrzucić rozdzielczość lub zmienić geometrię. MonitorCrop sprawdza CCD i GDI podczas próby. Nie wymusza ustawień w trakcie gry.
+Kompilacja korzysta z kompilatora C# dla .NET Framework, WinForms i System.Drawing dostępnych w Windows. Skrypty nie pobierają pakietów. W [FAQ](FAQ.pl.md#jak-uruchomić-testy-lub-przygotować-wydanie) opisano dodatkowe testy, tworzenie paczek i opcjonalny autostart.
 
 ## Prywatność i licencja
 
-Program nie ma telemetrii ani automatycznych aktualizacji. Przeglądarkę otwiera wyłącznie przycisk prowadzący do strony SRE. Ustawienia, dzienniki i kopie są lokalne w `%LOCALAPPDATA%\MonitorCrop`. Migawki potrzebują ścieżek urządzeń Windows do bezpiecznego odzyskiwania. Nie publikuj tego katalogu. Przed udostępnieniem sprawdź tekst diagnostyczny i zrzuty.
+Bez telemetrii i automatycznych aktualizacji. Przeglądarkę otwiera tylko przycisk prowadzący do SRE. Ustawienia, logi, kopie i skróty są w `%LOCALAPPDATA%\MonitorCrop` i należą do danego konta Windows. Kopie zawierają ścieżki urządzeń; nie udostępniaj całego katalogu. Sprawdź logi i zrzuty przed publikacją.
 
-Copyright © 2026 MonitorCrop contributors. Program jest udostępniany [na licencji GNU GPL wyłącznie w wersji 3](LICENSE), bez gwarancji. [Audyt pochodzenia kodu i licencji](PROVENANCE.md).
+Copyright © 2026 MonitorCrop contributors. [GNU GPL-3.0-only](LICENSE), bez gwarancji. [Pochodzenie kodu i przegląd licencji](PROVENANCE.md).

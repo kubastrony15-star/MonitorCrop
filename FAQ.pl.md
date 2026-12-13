@@ -1,51 +1,49 @@
-# MonitorCrop · Najczęstsze pytania
+# MonitorCrop · FAQ
 
 [Instrukcja](README.pl.md) · [English](FAQ.md)
 
-### Czy mogę pominąć uszkodzony narożnik bez utraty całego pasa?
+### Czy można przyciąć tylko uszkodzony narożnik?
 
-Windows wymaga prostokątnego pulpitu. Przy uszkodzeniu narożnika porównaj przycięcie z dwóch różnych stron. Na przykład na ekranie 1920 × 1080 uszkodzony obszar 100 × 80 w lewym górnym rogu można ominąć lewym marginesem 100 px albo górnym 80 px. Sprawdź, który rozmiar zaakceptuje sterownik.
+Pulpit Windows jest prostokątny. Porównaj przycięcie od góry i z boku. Wybierz wariant, który zostawia najwięcej sprawnych pikseli i przechodzi walidację.
 
-### Jak utworzyć przycisk z własną rozdzielczością?
+### Czy mogę ustawić własną rozdzielczość?
 
-Wybierz monitor i kliknij **+ Dodaj skrót**. Wpisz szerokość i wysokość w pikselach, a następnie wybierz wyrównanie. Przy uszkodzeniu z lewej opcja **Do prawej u góry** dosunie obraz do prawej krawędzi. Możesz też wpisać X od lewej i Y od góry. Zapisz skrót i sprawdź podgląd. Pod **•••** możesz zmienić lub usunąć skrót.
+Tak. Użyj **+ Dodaj skrót**, aby podać rozmiar pulpitu i wyrównanie, albo wpisz cztery marginesy. Przy sygnale 1920 × 1080 i 322 uszkodzonych kolumnach z lewej wybierz 1598 × 1080 przy X = 322, Y = 0. Zobacz [instrukcję ustawienia obrazu](README.pl.md#ustawienie-obrazu).
 
-### Dlaczego pulpit jest mniejszy od sprawnej części ekranu?
+Pulpit 1280 × 720 przy sygnale 1080p pozostawi 360 niewykorzystanych wierszy w trybie 1:1. Aby zachować pełną wysokość, wybierz pulpit o wysokości 1080 pikseli.
 
-Przy mapowaniu 1:1 jeden piksel pulpitu zajmuje jeden piksel sygnału. Pulpit 1280 × 720 w sygnale 1920 × 1080 pozostawia 360 niewykorzystanych wierszy. Aby wykorzystać pełną wysokość przy 322 uszkodzonych kolumnach z lewej, wybierz 1598 × 1080 przy X = 322 i Y = 0. Dla swojego monitora użyj wymiarów sygnału podanych w aplikacji.
+### Czy potrzebuję SRE?
 
-### Dlaczego przyciski Test i Zastosuj są nieaktywne?
+Tylko jeśli sterownik nie udostępnia potrzebnej rozdzielczości. Po jej dodaniu SRE nie musi działać w tle. Sam błąd 31 nie oznacza braku rozdzielczości. Nawet rozmiar widoczny na liście może nie przejść walidacji. Zobacz [instrukcję SRE](README.pl.md#brak-rozdzielczości-lub-błąd-31).
 
-Po zmianie marginesów kliknij **Sprawdź**. Oba przyciski pozostaną nieaktywne, jeśli ustawienia już działają, wymiary są nieprawidłowe albo Windows odrzucił konfigurację. Przeczytaj komunikat pod skrótami. Dokładny wynik API znajdziesz w oknie **Diagnostyka**.
+### Dlaczego Test i Zastosuj są nieaktywne?
 
-### Czy błąd 31 oznacza, że potrzebuję SRE?
-
-Kod 31 jest ogólny. Sprawdź, czy Windows wymienia dokładny rozmiar źródła. Jeśli go brakuje, zobacz [instrukcję SRE](README.pl.md#brak-rozdzielczości-lub-błąd-31). Nawet rozdzielczość obecna na liście może nie przejść walidacji przy bieżącym odświeżaniu lub układzie ekranów. Nie wymuszaj odrzuconego trybu.
+Po zmianie marginesów kliknij **Sprawdź**. Przyciski pozostaną nieaktywne, gdy ustawienia już działają, wymiary są nieprawidłowe lub Windows odrzuci konfigurację. Sprawdź komunikat i Diagnostykę.
 
 ### Co zrobić, kiedy zniknie obraz?
 
-Zostaw ekran podłączony i odczekaj 15 sekund bez potwierdzania. Jeśli okno MonitorCrop jest aktywne, możesz nacisnąć **Esc**. Po przerwaniu próby otwórz program w tej samej sesji Windows. Jeśli zmiana została zatwierdzona, użyj **Reset** i potwierdź przywrócony obraz. Zobacz [instrukcję odzyskiwania](README.pl.md#odzyskiwanie-obrazu).
+Nie zatwierdzaj zmiany. Zostaw monitor podłączony i poczekaj na cofnięcie lub naciśnij Esc w aktywnym oknie. W przypadku przerwanej próby lub wcześniej zapisanej zmiany skorzystaj z [instrukcji odzyskiwania](README.pl.md#odzyskiwanie-obrazu).
 
-### Czy przycięcie pozostanie po grze lub ponownym uruchomieniu komputera?
+### Czy przycięcie pozostanie po restarcie lub grze?
 
-Wybieraj **pełny ekran bez ramek**. Wyłączny pełny ekran DXGI w teście D3D11 usunął przesunięcie i włączył rozciąganie. Po wyjściu z gry sprawdź bieżący układ. Po zatwierdzeniu program zleca Windows zapis konfiguracji. Na przetestowanym zestawie z Radeonem zapisane przycięcie pozostało po restarcie Windows, odłączeniu zasilania monitora i zalogowaniu na inne lokalne konto Windows, bez otwierania MonitorCrop. Skróty i pliki odzyskiwania pozostają przypisane do konta użytkownika. Nie potwierdzono trwałości na innych konfiguracjach. Zapisany skrót ułatwia ponowną walidację i zastosowanie ustawień.
+Na przetestowanym zestawie z Radeonem pozostało po restarcie Windows, odłączeniu zasilania monitora i zalogowaniu na inne konto lokalne. MonitorCrop nie musiał działać. Skróty i dane odzyskiwania nadal należą do danego konta; użyj Reset na koncie, na którym zapisano pierwotny układ.
 
-### Na jakim sprzęcie przetestowano program?
+W teście prototypu działał pełny ekran bez ramek. Wyłączny pełny ekran DXGI nadpisywał przycięcie, które nie wracało automatycznie po wyjściu. W razie potrzeby zastosuj ponownie skrót.
 
-Przycięcie potwierdzono na monitorze AOC C27G2ZE podłączonym przez HDMI do Radeona RX 7600 XT. Drugi ekran pozostał bez zmian. Szczegóły znajdziesz w [tabeli sprzętu i ograniczeń](README.pl.md#potwierdzony-sprzęt-i-ograniczenia).
+### Czy działa na NVIDIA i Intel? Czy obniża odświeżanie?
 
-### Kiedy pojawi się obsługa NVIDIA?
+Przetestowany Radeon RX 7600 XT z AOC C27G2ZE zachował sygnał 240 Hz i mapowanie 1:1. Inny sprzęt nie został potwierdzony. Testy NVIDIA są planowane, ale nie ma daty wydania. Intel również nie był testowany. Zgodność zależy od sterownika; zobacz [wyniki testów](README.pl.md#potwierdzony-sprzęt-i-ograniczenia).
 
-Testy zgodności z kartami NVIDIA są planowane w ramach prac nad kolejnymi wydaniami. Nie ma jeszcze potwierdzonej daty premiery. Jeśli masz kartę NVIDIA i uszkodzony monitor, zgłoszenie dotyczące zgodności będzie pomocne.
+### Jak uruchomić testy lub przygotować wydanie?
 
-### Co z grafiką Intel?
+Po [kompilacji](README.pl.md#kompilacja-ze-źródeł) polecenie `.\test.ps1` uruchamia testy symulowanych ekranów. `.\test.ps1 -Repeat 30` wykonuje 30 przebiegów, obejmujących rzeczywiste odliczanie 15 sekund, blokady plików, zamknięcie okna i przerwanie procesu nadrzędnego. Seria trwa około dziesięciu minut i zatrzymuje się przy błędzie. `.\test.ps1 -UI` sprawdza interfejs i waliduje lokalne ekrany bez stosowania zmian. Zrzuty są w `bin\checks`.
 
-Grafika Intel nie była jeszcze testowana. Zgodność wymaga sprawdzenia; nie ustalono terminu wprowadzenia obsługi.
+`.\release.ps1` kompiluje i testuje program z zapakowanych źródeł, następnie tworzy lokalne archiwa ZIP i sumy kontrolne w `dist`. Niczego nie publikuje.
 
-### Czy MonitorCrop obniża odświeżanie?
+### Czy program może uruchamiać się razem z Windows?
 
-W przetestowanej konfiguracji z Radeonem RX 7600 XT monitor zachował sygnał 240 Hz i mapowanie pikseli 1:1. Inne sterowniki mogą odrzucić żądaną konfigurację. Zobacz [potwierdzony sprzęt i ograniczenia](README.pl.md#potwierdzony-sprzęt-i-ograniczenia).
+Po kompilacji ze źródeł dostępny jest opcjonalny autostart dla wszystkich użytkowników. Sprawdź `.\autostart.ps1 -Action Status`. Parametr `-Action Enable` w 64-bitowym PowerShell z uprawnieniami administratora kopiuje EXE do Program Files i rejestruje otwieranie okna po zalogowaniu. `-Action Disable` usuwa wpis, ale zostawia zainstalowany plik. Autostart nie stosuje przycięcia automatycznie.
 
 ### Co dołączyć do zgłoszenia błędu?
 
-Podaj wersję programu, kompilację Windows, model GPU i wersję sterownika, model monitora, złącze, rozmiar sygnału, odświeżanie, marginesy i kod błędu API. Przejrzyj kopiowany tekst. Usuń numery seryjne, ścieżki urządzeń, nazwy użytkowników i obce okna ze zrzutów. Zachowaj dzienniki odzyskiwania i kopie ustawień dla siebie.
+Wersję programu i kompilację Windows, GPU i wersję sterownika, monitor i złącze, rozmiar sygnału, odświeżanie, marginesy oraz kod błędu API. Usuń z logów i zrzutów numery seryjne, ścieżki urządzeń, nazwy użytkowników i niezwiązane okna. Nie udostępniaj kopii ani dzienników odzyskiwania.

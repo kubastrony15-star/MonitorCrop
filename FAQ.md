@@ -2,50 +2,48 @@
 
 [User guide](README.md) · [Polski](FAQ.pl.md)
 
-### Can I avoid a damaged corner without losing a whole strip?
+### Can I crop just a damaged corner?
 
-Windows needs a rectangular desktop. For a damaged corner, try cropping from one edge first and compare how much space you keep. For example, on a 1920 × 1080 panel, a damaged 100 × 80 area in the top left can be avoided with either a 100 px left margin or an 80 px top margin. Check which resulting resolution the driver accepts.
+The Windows desktop is rectangular. Compare cropping from the top or side and choose the option that leaves the most usable space and passes validation.
 
-### How do I create a button for my own resolution?
+### Can I use a custom resolution?
 
-Select the display and click **+ New shortcut**. Enter the width and height in pixels, then choose the alignment. For damage on the left, **Top right** keeps the right edge flush. For a custom position, enter X from the left and Y from the top. Save the shortcut and check the preview. Use **•••** to edit or delete it.
+Yes. Use **+ New shortcut** to enter the desktop size and alignment, or set the four margins directly. For a 1920 × 1080 signal with 322 damaged columns on the left, use 1598 × 1080 at X = 322, Y = 0. See the [setup guide](README.md#fit-the-desktop).
 
-### Why is my desktop smaller than the working area?
+A 1280 × 720 desktop will leave 360 unused rows inside a 1080-line signal at 1:1. To keep the full height, request a desktop that is 1080 pixels tall.
 
-At 1:1, each desktop pixel occupies one signal pixel. A 1280 × 720 desktop on a 1920 × 1080 signal leaves 360 unused rows. To use the full height with 322 damaged columns on the left, request 1598 × 1080 at X = 322 and Y = 0. Use the actual signal dimensions shown for your display.
+### Do I need SRE?
 
-### Why are Test and Apply unavailable?
+Only if the driver does not expose a suitable desktop size. Once added, SRE does not need to be running. Error 31 alone does not establish that a size is missing. Even a listed size can fail validation. See the [SRE guide](README.md#missing-resolution-or-error-31).
 
-Choose **Validate** after changing margins. Both buttons stay disabled if the current layout already matches, the input is invalid, or Windows rejects the request. Check the message below the shortcuts and open **Diagnostics** for the exact API result.
+### Why are Test and Apply disabled?
 
-### Does error 31 mean I need SRE?
+Click **Validate** after changing the margins. These buttons are unavailable when the settings already match, the dimensions are invalid or Windows rejects the layout. Check the status message and Diagnostics.
 
-Error 31 is generic. Check whether Windows lists the exact source size. If it is missing, see the [SRE instructions](README.md#missing-resolution-or-error-31). A listed mode can still fail at the current refresh rate or display layout. Do not force a rejected mode.
+### What if the screen goes black?
 
-### What if the picture disappears?
+Do not confirm. Leave the monitor connected and wait for rollback, or press Esc if the app has focus. For interrupted or previously saved changes, follow the [recovery instructions](README.md#recover-the-picture).
 
-Leave the display connected and wait 15 seconds without confirming. Press **Esc** if MonitorCrop has focus. If a trial was interrupted, reopen the app in the same Windows session. If you already kept a change, use **Reset** and confirm the restored picture. See [recovery instructions](README.md#recover-the-picture).
+### Will the crop survive a restart or a game?
 
-### Will the crop survive a game or a restart?
+On the tested Radeon setup, it survived a Windows restart, monitor power disconnection and signing in to another local account. MonitorCrop did not need to be running. Shortcuts and recovery data are still per-user; use the account that saved the original layout for Reset.
 
-Use **borderless fullscreen**. Exclusive DXGI fullscreen removed the offset and enabled stretching in the D3D11 test. Check the current geometry after leaving a game. A confirmed change requests a Windows save. On the tested Radeon setup, the saved crop survived a Windows restart, monitor power disconnection and sign-in to another local Windows account without opening MonitorCrop. Shortcuts and recovery files remain per-user. Persistence on other configurations has not been verified. A saved shortcut lets you validate and reapply the settings.
+Borderless fullscreen worked in prototype testing. Exclusive DXGI fullscreen overrode the crop and it did not return automatically on exit. Reapply the shortcut if necessary.
 
-### Which hardware has been tested?
+### Does it work on NVIDIA or Intel? Will it lower my refresh rate?
 
-The confirmed crop used an AOC C27G2ZE over HDMI with a Radeon RX 7600 XT. The other display remained unchanged. See [tested hardware and limits](README.md#tested-hardware-and-limits) before drawing conclusions about another setup.
+The tested Radeon RX 7600 XT with AOC C27G2ZE kept its 240 Hz signal and 1:1 mapping. Other hardware is unverified. NVIDIA testing is planned, with no release date. Intel has not been tested either. Compatibility depends on the driver; see [tested hardware](README.md#tested-hardware-and-limits).
 
-### When will NVIDIA support be available?
+### How do I run the tests or build a release?
 
-NVIDIA compatibility testing is planned for a future release. There is no confirmed release date yet. If you have an NVIDIA GPU and a damaged monitor, a compatibility report would be useful.
+After [building](README.md#build-from-source), run `.\test.ps1` for the simulated display tests. `.\test.ps1 -Repeat 30` runs them 30 times, including the actual 15-second timer, file locks, UI closure and owner process termination. The series takes about ten minutes and stops on failure. `.\test.ps1 -UI` checks the UI and validates the local display configuration without applying it. Screenshots are saved in `bin\checks`.
 
-### What about Intel graphics?
+`.\release.ps1` builds and tests from the packaged source, then creates local ZIPs and checksums under `dist`. It does not publish them.
 
-Intel graphics have not been tested yet. Compatibility is still to be investigated; there is no release schedule for Intel support.
+### Can I start it with Windows?
 
-### Will MonitorCrop reduce my refresh rate?
-
-On the tested Radeon RX 7600 XT setup, the monitor retained its 240 Hz signal and 1:1 pixel mapping. Other drivers may reject the requested configuration. See the [tested hardware and limits](README.md#tested-hardware-and-limits).
+Optional all-users startup is available after building from source. Run `.\autostart.ps1 -Action Status` to check it. Use `-Action Enable` in an elevated 64-bit PowerShell to copy the EXE into Program Files and register the GUI at sign-in. `-Action Disable` removes the entry but leaves the installed file. Startup does not automatically apply a crop.
 
 ### What should I include in a bug report?
 
-Include the app version, Windows build, GPU and driver version, monitor model, connection, signal size, refresh rate, margins and API error code. Review any copied output. Remove serial numbers, device paths, usernames and unrelated windows from screenshots. Keep recovery journals and saved configurations private.
+App version, Windows build, GPU and driver version, monitor and connection, signal size, refresh rate, margins and API error code. Remove serial numbers, device paths, usernames and unrelated windows from logs or screenshots. Do not upload recovery journals.
