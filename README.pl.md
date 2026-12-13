@@ -67,7 +67,7 @@ Jeśli brakuje dokładnego rozmiaru, możesz skorzystać z osobnego narzędzia [
 
 ## Potwierdzony sprzęt i ograniczenia
 
-Poniższe wyniki pochodzą z chronionych prób prototypu wykorzystującego tę samą geometrię CCD na **jednym zestawie**. Interfejs bety przeszedł osobne testy walidacji i symulowanego przywracania. Sam wynik API nie potwierdza wyglądu obrazu na innym panelu.
+Poniższe wyniki pochodzą z chronionych prób prototypu oraz późniejszych ręcznych testów bety na **jednym zestawie**. Beta przeszła też osobne testy walidacji i symulowanego przywracania. Sam wynik API nie potwierdza wyglądu obrazu na innym panelu.
 
 | Konfiguracja | Wynik |
 |---|---|
@@ -77,7 +77,9 @@ Poniższe wyniki pochodzą z chronionych prób prototypu wykorzystującego tę s
 | Szerokości 1598, 1596 i 1592 przy wysokości 1080 i 60, 120, 144, 240 Hz | Windows zaakceptował walidację z wyrównaniem do prawej. Z tych kombinacji na panelu zastosowano tylko 1598 × 1080 przy 240 Hz. |
 | Wyłączny pełny ekran DXGI, własny program D3D11 | Włączyło się rozciąganie i X = 0. Tymczasowe przesunięcie nie wróciło po wyjściu. Wybieraj pełny ekran bez ramek. W razie potrzeby po wyjściu z gry ponownie sprawdź i zastosuj skrót. |
 
-Brakuje potwierdzenia na innym sprzęcie, złączach, w konkretnych grach, na pojedynczym monitorze i po ponownym uruchomieniu systemu. Program nie obsługuje przycinania sklonowanego źródła ani obróconego ekranu. Odrzuca układy, w których zachowanie ciągłości pulpitu wymagałoby przestawienia innego monitora. Sterownik może odrzucić rozdzielczość lub zmienić geometrię. MonitorCrop sprawdza CCD i GDI podczas próby. Nie wymusza ustawień w trakcie gry.
+13 grudnia 2026 r. ręczne testy na tym samym zestawie dwóch monitorów potwierdziły zachowanie przycięcia 1598 × 1080 przy 240 Hz po odłączeniu i ponownym podłączeniu zasilania monitora, ponownym uruchomieniu Windows i zalogowaniu na inne lokalne konto Windows, bez ponownego otwierania MonitorCrop. Zadziałały również automatyczne przywrócenie po 15 sekundach w trybie Test oraz Reset do natywnej rozdzielczości. Główny ekran pozostał bez zmian podczas testu przycięcia. To wyniki dla tego zestawu, a nie gwarancja dla innych sterowników i konfiguracji. Skróty i dane odzyskiwania nadal są przypisane do konta użytkownika.
+
+Brakuje potwierdzenia na innym sprzęcie, złączach, w konkretnych grach i na pojedynczym monitorze. Program nie obsługuje przycinania sklonowanego źródła ani obróconego ekranu. Odrzuca układy, w których zachowanie ciągłości pulpitu wymagałoby przestawienia innego monitora. Sterownik może odrzucić rozdzielczość lub zmienić geometrię. MonitorCrop sprawdza CCD i GDI podczas próby. Nie wymusza ustawień w trakcie gry.
 
 ## Prywatność i licencja
 
