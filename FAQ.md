@@ -28,7 +28,7 @@ Leave the display connected and wait 15 seconds without confirming. Press **Esc*
 
 ### Will the crop survive a game or a restart?
 
-Use **borderless fullscreen**. Exclusive DXGI fullscreen removed the offset and enabled stretching in the D3D11 test. Check the current geometry after leaving a game. A confirmed change requests a Windows save. Persistence across a reboot has not been verified. A saved shortcut lets you validate and reapply the settings.
+Use **borderless fullscreen**. Exclusive DXGI fullscreen removed the offset and enabled stretching in the D3D11 test. Check the current geometry after leaving a game. A confirmed change requests a Windows save. On the tested Radeon setup, the saved crop survived a Windows restart, monitor power disconnection and sign-in to another local Windows account without opening MonitorCrop. Shortcuts and recovery files remain per-user. Persistence on other configurations has not been verified. A saved shortcut lets you validate and reapply the settings.
 
 ### Which hardware has been tested?
 
