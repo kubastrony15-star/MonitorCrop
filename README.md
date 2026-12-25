@@ -20,9 +20,8 @@ Hardware testing covers [one dual-monitor system](#tested-hardware-and-limits). 
 
 ## Install
 
-1. Download `MonitorCrop-v0.1.0-beta-win-x64.zip` and `SHA256SUMS.txt` from the [beta release](https://github.com/kubastrony15-star/MonitorCrop/releases/tag/v0.1.0-beta).
-2. In PowerShell, run `Get-FileHash .\MonitorCrop-v0.1.0-beta-win-x64.zip -Algorithm SHA256` and compare the result with the ZIP entry in the checksum file.
-3. Extract the archive and run **MonitorCrop.exe** as a regular user. The app is portable and unsigned. The ZIP includes the matching source, documentation and license.
+1. Download `MonitorCrop-v0.1.0-beta-win-x64.zip` from the [beta release](https://github.com/kubastrony15-star/MonitorCrop/releases/tag/v0.1.0-beta).
+2. Extract the archive and run **MonitorCrop.exe** as a regular user. The app is portable and unsigned. The ZIP includes the matching source, documentation and license.
 
 ## Fit the desktop
 
