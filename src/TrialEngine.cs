@@ -190,7 +190,7 @@ namespace MonitorCrop
             }
         }
 
-        private bool Rollback(TrialRequest request, TrialFiles files, bool restoreDatabase)
+        private bool Rollback(TrialRequest request, TrialFiles files, bool restoreDatabase, bool interrupted = false)
         {
             for (int attempt = 0; attempt < 3; attempt++)
             {
@@ -198,7 +198,19 @@ namespace MonitorCrop
                 {
                     DisplaySnapshot live = read();
                     DisplaySnapshot restore = request.Original;
-                    if (!restore.SamePaths(live))
+                    bool rebuild = !restore.SamePaths(live);
+                    // An interrupted trial may be recovered much later. Matching
+                    // device IDs do not imply that the other modes are still ours.
+                    if (interrupted && !rebuild)
+                    {
+                        for (int i = 0; i < live.DevicePaths.Length; i++)
+                            if (i != request.Selected && !restore.SameModes(i, live, i))
+                            {
+                                rebuild = true;
+                                break;
+                            }
+                    }
+                    if (rebuild)
                     {
                         int index = live.IndexOf(request.DevicePath);
                         if (index < 0)
@@ -233,7 +245,7 @@ namespace MonitorCrop
             foreach (TrialFiles files in store.Pending(except))
             {
                 log(Ui.T("Recovering an interrupted trial.", "Odzyskiwanie niedokończonej próby."));
-                if (!Rollback(files.Load(), files, files.Saving))
+                if (!Rollback(files.Load(), files, files.Saving, interrupted: true))
                     throw new InvalidOperationException(Ui.T("Reconnect the previous display for recovery.", "Odzyskanie konfiguracji wymaga dostępu do monitora z poprzedniej próby."));
                 files.Finish(Ui.T("Recovered an interrupted trial.", "Przywrócono konfigurację z niedokończonej próby."));
             }
