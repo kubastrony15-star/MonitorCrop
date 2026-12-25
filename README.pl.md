@@ -16,7 +16,7 @@ Projekt zaczął się od uszkodzonego monitora AOC 240 Hz. Po odcięciu 322 kolu
 
 ## Pobieranie i wymagania
 
-Pobierz paczkę Windows x64 i plik `SHA256SUMS.txt` z zakładki [Wydania](https://github.com/kubastrony15-star/MonitorCrop/releases). Sprawdź sumę SHA-256 archiwum, rozpakuj je i uruchom `MonitorCrop.exe`. Nie trzeba instalować programu ani zwykle nadawać mu uprawnień administratora. Beta nie ma podpisu cyfrowego; w paczce są też odpowiadające jej źródła.
+Pobierz paczkę Windows x64 z zakładki [Wydania](https://github.com/kubastrony15-star/MonitorCrop/releases). Rozpakuj archiwum i uruchom `MonitorCrop.exe`. Nie trzeba instalować programu ani zwykle nadawać mu uprawnień administratora. Beta nie ma podpisu cyfrowego; w paczce są też odpowiadające jej źródła.
 
 Potrzebujesz Windows 11 x64, .NET Framework 4.8 lub nowszego i lokalnej sesji pulpitu. Przy kilku ekranach wybierz tryb **Rozszerz**, nie Duplikuj. Sterownik musi obsługiwać potrzebną rozdzielczość i wirtualny obraz pulpitu.
 
