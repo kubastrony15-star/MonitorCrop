@@ -30,6 +30,21 @@ Reference revision: [004f3632d8c8f972986edfd06f53d436e89184a4](https://github.co
 
 </details>
 
+## Follow-up comparison · 23 December 2026
+
+The project owner specified the damaged area, hardware and test goals and reported observations from the physical monitor. ChatGPT and Codex generated the implementation. The available Codex history records access to the reference C# source before the first prototype files were created. The first recorded edits already use typed display paths and per-monitor mode indices. The development history is incomplete, and this review cannot establish the origin of every generated line.
+
+The review covered all nine commits through `e1f3d92`, the local candidate and the available C# prototype snapshot. Between the reference revision above and [612fe4c](https://github.com/Bluremind/ScreenShift/tree/612fe4cea3c6ee4ea89f942c7be8fdc5845e18f1), the compared source and license files were unchanged. Both versions of the guides were checked.
+
+| Area | MonitorCrop implementation | Relevant distinction |
+| --- | --- | --- |
+| Display layout | [DisplayNative.cs](src/DisplayNative.cs), [DisplayConfiguration.cs](src/DisplayConfiguration.cs) | Typed Windows structures, per-path indices, adapter and mode checks, retries on buffer changes. The reference reads one path through byte offsets. |
+| Desktop geometry | [CropPlan.cs](src/CropPlan.cs) | Exact margins, a 1:1 rectangle and a connected desktop layout. The reference offers centered modes and proportional scaling. The closest conceptual overlap is the use of the Windows desktop image fields. |
+| Recovery | [TrialEngine.cs](src/TrialEngine.cs), [TrialStorage.cs](src/TrialStorage.cs) | A separate worker verifies live state and uses a per-session journal. The reference handles confirmation in its application process. |
+| Interface | [MonitorForm.cs](src/MonitorForm.cs), [CropPreview.cs](src/CropPreview.cs), [MakeIcon.cs](tools/MakeIcon.cs) | Monitor selection, an in-window preview, saved shortcuts and an icon drawn from geometry. No reference artwork is bundled. |
+
+The review found no identifiable reference implementation, creative text or assets to remove. A common API or result alone does not establish copying. Whether past use of reference materials was subject to section 2f is a separate question. The [author's commercial guidance](https://github.com/Bluremind/ScreenShift/blob/004f3632d8c8f972986edfd06f53d436e89184a4/COMMERCIAL.md) discusses products built on the source code. The comparison cannot reconstruct the full development process or decide whether a contract was formed.
+
 ## Windows API references
 
 - [QueryDisplayConfig](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-querydisplayconfig)
@@ -40,4 +55,4 @@ Reference revision: [004f3632d8c8f972986edfd06f53d436e89184a4](https://github.co
 
 ## Po polsku
 
-MonitorCrop wykorzystuje API Windows. Podczas tworzenia prototypu analizowano ScreenShift; nie był to proces izolowany od kodu referencyjnego. W przeglądzie z 13 grudnia 2026 r. nie znaleziono skopiowanej logiki, tekstów, grafik ani binariów ScreenShift. Nie jest to jednak dowód niezależnego autorstwa ani zgoda prawna na publikację. Brakuje wcześniejszej historii commitów. Przed publicznym wydaniem należy rozstrzygnąć znaczenie punktu 2f licencji ScreenShift dla wcześniejszych prac. GPL-3.0-only dotyczy własnych materiałów MonitorCrop.
+MonitorCrop wykorzystuje API Windows. Implementację wygenerowano przy użyciu ChatGPT i Codex na podstawie wymagań oraz obserwacji użytkownika. Dostępna historia Codex potwierdza wgląd w kod ScreenShift przed utworzeniem pierwszych plików prototypu. W przeglądzie z 13 grudnia 2026 r. nie znaleziono skopiowanej logiki, tekstów, grafik ani binariów ScreenShift. Nie jest to jednak dowód niezależnego autorstwa ani zgoda prawna na publikację. Brakuje wcześniejszej historii commitów. Przed publicznym wydaniem należy rozstrzygnąć znaczenie punktu 2f licencji ScreenShift dla wcześniejszych prac. GPL-3.0-only dotyczy własnych materiałów MonitorCrop.

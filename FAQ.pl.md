@@ -28,7 +28,7 @@ Nie zatwierdzaj zmiany. Zostaw monitor podłączony i poczekaj na cofnięcie lub
 
 Na przetestowanym zestawie z Radeonem pozostało po restarcie Windows, odłączeniu zasilania monitora i zalogowaniu na inne konto lokalne. MonitorCrop nie musiał działać. Skróty i dane odzyskiwania nadal należą do danego konta; użyj Reset na koncie, na którym zapisano pierwotny układ.
 
-W teście prototypu działał pełny ekran bez ramek. Wyłączny pełny ekran DXGI nadpisywał przycięcie, które nie wracało automatycznie po wyjściu. W razie potrzeby zastosuj ponownie skrót.
+Pełny ekran bez ramek zachował przycięcie w D3D11. Wyłączny pełny ekran DXGI rozciągnął obraz. Po wyjściu zapisany układ wrócił sam, ale we wcześniejszej próbie tymczasowy układ nie wrócił. MonitorCrop nie śledzi zakończenia gry. Sprawdź obraz i w razie potrzeby ponownie zastosuj skrót.
 
 ### Czy działa na NVIDIA i Intel? Czy obniża odświeżanie?
 
@@ -38,7 +38,7 @@ Przetestowany Radeon RX 7600 XT z AOC C27G2ZE zachował sygnał 240 Hz i mapowan
 
 Po [kompilacji](README.pl.md#kompilacja-ze-źródeł) polecenie `.\test.ps1` uruchamia testy symulowanych ekranów. `.\test.ps1 -Repeat 30` wykonuje 30 przebiegów, obejmujących rzeczywiste odliczanie 15 sekund, blokady plików, zamknięcie okna i przerwanie procesu nadrzędnego. Seria trwa około dziesięciu minut i zatrzymuje się przy błędzie. `.\test.ps1 -UI` sprawdza interfejs i waliduje lokalne ekrany bez stosowania zmian. Zrzuty są w `bin\checks`.
 
-`.\release.ps1` kompiluje i testuje program z zapakowanych źródeł, następnie tworzy lokalne archiwa ZIP i sumy kontrolne w `dist`. Niczego nie publikuje.
+`.\release.ps1` kompiluje i testuje program z zapakowanych źródeł, następnie tworzy przenośny plik EXE, archiwa ZIP i sumy kontrolne w `dist`. Niczego nie publikuje.
 
 ### Czy program może uruchamiać się razem z Windows?
 

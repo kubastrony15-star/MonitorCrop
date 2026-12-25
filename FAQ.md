@@ -28,7 +28,7 @@ Do not confirm. Leave the monitor connected and wait for rollback, or press Esc 
 
 On the tested Radeon setup, it survived a Windows restart, monitor power disconnection and signing in to another local account. MonitorCrop did not need to be running. Shortcuts and recovery data are still per-user; use the account that saved the original layout for Reset.
 
-Borderless fullscreen worked in prototype testing. Exclusive DXGI fullscreen overrode the crop and it did not return automatically on exit. Reapply the shortcut if necessary.
+Borderless fullscreen preserved the crop in D3D11. Exclusive DXGI fullscreen stretched the picture. The saved crop returned on exit in one test, while an earlier temporary crop did not. MonitorCrop does not monitor game exits. Check the image and reapply the shortcut if needed.
 
 ### Does it work on NVIDIA or Intel? Will it lower my refresh rate?
 
@@ -38,7 +38,7 @@ The tested Radeon RX 7600 XT with AOC C27G2ZE kept its 240 Hz signal and 1:1 map
 
 After [building](README.md#build-from-source), run `.\test.ps1` for the simulated display tests. `.\test.ps1 -Repeat 30` runs them 30 times, including the actual 15-second timer, file locks, UI closure and owner process termination. The series takes about ten minutes and stops on failure. `.\test.ps1 -UI` checks the UI and validates the local display configuration without applying it. Screenshots are saved in `bin\checks`.
 
-`.\release.ps1` builds and tests from the packaged source, then creates local ZIPs and checksums under `dist`. It does not publish them.
+`.\release.ps1` builds and tests from the packaged source, then creates the portable EXE, ZIPs and checksums under `dist`. It does not publish them.
 
 ### Can I start it with Windows?
 

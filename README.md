@@ -1,78 +1,80 @@
 # <img src="docs/logo.png" width="40" height="40" alt=""> MonitorCrop
 
-**v0.1.0-beta** · Windows 11 x64 · [Polski](README.pl.md) · [FAQ](FAQ.md) · [Releases](https://github.com/kubastrony15-star/MonitorCrop/releases)
+**Windows 11 x64** · [Download the latest beta](https://github.com/kubastrony15-star/MonitorCrop/releases/download/v0.1.0-beta/MonitorCrop-v0.1.0-beta-win-x64.zip) · [All releases and checksums](https://github.com/kubastrony15-star/MonitorCrop/releases) · [Polski](README.pl.md) · [FAQ](FAQ.md) · [Changelog](CHANGELOG.md)
 
-MonitorCrop is a small Windows utility for monitors with a damaged edge or corner. Instead of stretching the image or hiding part of the taskbar, it moves the desktop into a smaller, usable area of the existing display signal.
+MonitorCrop moves the Windows desktop away from a damaged edge of a monitor. Set the number of unusable pixels on each side. Windows then uses the smaller rectangle for the desktop, taskbar and mouse pointer. On supported drivers, each desktop pixel maps to one panel pixel at the original signal timing.
 
-The project started with a damaged 240 Hz AOC monitor. After cropping 322 columns on the left, its remaining 1598 × 1080 pixels became a usable desktop without changing the 1920 × 1080 signal or refresh rate.
+The first use case was a 240 Hz monitor with 322 damaged columns on the left. A **1598 × 1080** desktop placed at **X = 322, Y = 0** fits the entire remaining area of a **1920 × 1080** signal. The other monitor keeps its own resolution and refresh rate.
 
-![MonitorCrop configured for a damaged left edge](docs/monitorcrop-en.png)
+![MonitorCrop showing a 322-pixel left margin, a 1598 × 1080 desktop and one saved shortcut](docs/monitorcrop-en.png)
 
-- Set a margin on any of the four edges.
-- Keep the original signal timing and use 1:1 pixel mapping where the driver supports it.
-- Save frequently used resolutions and offsets as shortcuts.
-- Test changes before saving them, with automatic rollback.
-- English and Polish interface.
+The shaded area is part of the preview. MonitorCrop changes the display configuration through the Windows Display Configuration API. There is no overlay or background service.
 
-## Download and requirements
+## Requirements
 
-Get the Windows x64 ZIP and `SHA256SUMS.txt` from [Releases](https://github.com/kubastrony15-star/MonitorCrop/releases). Verify the ZIP's SHA-256, extract it and run `MonitorCrop.exe`. No installation or administrator access is normally needed. This beta is unsigned; the matching source code is included.
+- Windows 11 x64, .NET Framework 4.8 or later and a local desktop session.
+- A graphics driver that exposes a virtual desktop image and accepts the requested desktop size at the current signal timing.
+- For multiple displays, choose **Extend** in Windows. The selected display must be unrotated and have its own source.
 
-Requires Windows 11 x64, .NET Framework 4.8 or later and a local desktop session. With multiple monitors, use **Extend**, not Duplicate. The graphics driver must support the requested desktop size and virtual desktop image.
+Hardware testing covers [one dual-monitor system](#tested-hardware-and-limits). Save your work before testing. A mode change can briefly blank a display or move windows. Keep another way to reach Windows available, especially on a single screen.
+
+## Install
+
+1. Download `MonitorCrop-v0.1.0-beta-win-x64.zip` and `SHA256SUMS.txt` from the [beta release](https://github.com/kubastrony15-star/MonitorCrop/releases/tag/v0.1.0-beta).
+2. In PowerShell, run `Get-FileHash .\MonitorCrop-v0.1.0-beta-win-x64.zip -Algorithm SHA256` and compare the result with the ZIP entry in the checksum file.
+3. Extract the archive and run **MonitorCrop.exe** as a regular user. The app is portable and unsigned. The ZIP includes the matching source, documentation and license.
 
 ## Fit the desktop
 
-1. Save your work and keep another way to reach Windows available, especially if you only have one display.
-2. Select the damaged monitor and enter the margins in physical pixels. Check the preview and click **Validate**.
-3. Click **Test**. Check the actual screen, including the edges, pointer, taskbar and image proportions. Test does not save the layout.
-4. If the result is right, choose **Apply**, then **Keep changes** before the countdown expires.
+1. Select the damaged display. Check its signal size and refresh rate. Use **Refresh** if you reconnected a monitor. Changing the primary display requires an extra confirmation.
+2. Enter **Left**, **Top**, **Right** and **Bottom** in physical pixels. For the example above, set **Left** to 322 and leave the other fields at zero. Check the preview and click **Validate**.
+3. Choose **Test**. Check the edges, pointer, taskbar and image proportions on the panel. This trial reverts automatically. **Esc** or **Revert now** ends it early.
+4. To save a working layout, choose **Apply**, then **Keep changes**. The 15-second countdown starts just before Windows switches modes. Validation and readback prevent a rejected or mismatched layout from being confirmed.
 
-The trial uses a 15-second deadline, starting just before the mode change. Verification takes part of that time. A separate process attempts to restore the previous layout if you do not confirm, close the app or the geometry changes. Press **Esc** while the app has focus or click **Revert now** to cancel sooner. Changing the primary monitor requires extra confirmation.
+**Shortcuts** let you save a size and alignment or explicit X/Y offsets. Choose **+ New shortcut**, enter your dimensions and save. Clicking a shortcut loads and validates the settings. You still choose when to apply them. There are three slots per signal size, shared by displays of that size under your Windows account.
 
-For an example like the AOC above, set Left = 322 and the other margins to zero. Alternatively, use **+ New shortcut**, enter 1598 × 1080 and choose **Top right** (X = 322, Y = 0). There are three shortcut slots for each signal size; use **•••** to edit or delete them. A shortcut loads and validates the settings, but does not apply them automatically. New installations start with empty slots.
+Use **PL** or **EN** to switch languages. **Diagnostics** shows the Windows API calls and error codes.
 
 ## Missing resolution or error 31
 
-Some drivers do not expose arbitrary desktop sizes. If the exact size is missing, [Scaled Resolution Editor (SRE) by ToastyX](https://www.monitortests.com/forum/Thread-Scaled-Resolution-Editor-SRE) may help. SRE is a separate utility that edits driver settings and may need administrator access.
+If Windows rejects the layout, check whether it lists the exact desktop size. Error 31 alone does not identify the cause. A listed size can still fail validation at the current refresh rate.
 
-1. Note the desktop size in MonitorCrop, save your work and close the app after any trial finishes.
-2. Open SRE, select the GPU driving the monitor and export a backup of the existing list.
-3. Add the exact desktop width and height without removing existing entries or changing the physical signal timing.
-4. Save, restart Windows and validate the new size in MonitorCrop.
+If the size is missing, [Scaled Resolution Editor (SRE) by ToastyX](https://www.monitortests.com/forum/Thread-Scaled-Resolution-Editor-SRE) may help. SRE is an optional third-party tool that edits driver settings and may require administrator access.
 
-To undo this, import the backup or use SRE's Default option and reboot. Driver updates may reset the list. MonitorCrop does not install SRE or edit its settings.
+1. Note the requested desktop size. Finish any trial and close MonitorCrop.
+2. In SRE, select the GPU driving this display and export a backup.
+3. Add the exact desktop width and height. Preserve existing entries, signal timing and refresh rate.
+4. Save, restart Windows and validate again. Test the result before keeping it.
 
-Error 31 is generic: even a listed resolution may fail validation. See Diagnostics for the API error instead of forcing a rejected mode. SRE's author lists AMD/ATI and NVIDIA, not Intel; that is not a MonitorCrop compatibility list.
+To undo the SRE change, import your backup or use **Default** in SRE and restart. A driver update can reset the list. MonitorCrop does not install SRE or edit that list.
 
 ## Recover the picture
 
-- If the image disappears during a trial, leave the monitor connected and do not confirm. Wait for rollback or press Esc if the app has focus.
-- If the trial was interrupted, reconnect the same displays and reopen MonitorCrop under the same Windows account and session, or run `MonitorCrop.exe --recover`.
-- After a saved change, use **Reset**, check the picture and confirm the restored configuration. Reset needs the original backup saved on that account before the first confirmed crop. It removes that backup after successful confirmation.
-- If recovery fails, use another display or [Windows Startup Settings](https://support.microsoft.com/en-us/windows/experience/startup-boot/windows-startup-settings) to reach low-resolution video or Safe Mode. Undo any SRE changes separately.
+- **During a trial**, leave the display connected and let the 15 seconds expire. A separate process attempts to restore the previous layout if you close the app, the geometry changes or you do not confirm. Recovery depends on Windows, the driver and the worker remaining responsive.
+- **After an interrupted trial**, reconnect the displays and reopen the app in the same Windows account and session, or run `.\MonitorCrop.exe --recover`.
+- **After a confirmed change**, use **Reset** on the account that saved the original layout. Verify the picture and choose **Keep changes**. A confirmed reset clears that display's backup.
+- **If the desktop is inaccessible**, use another display or [Windows Startup Settings](https://support.microsoft.com/en-us/windows/experience/startup-boot/windows-startup-settings) to reach low-resolution video or Safe Mode. Undo SRE changes separately.
 
-A busy countdown file does not stop the worker's own deadline. An unreadable confirmation cannot authorize a save. Rollback is not a hard real-time guarantee if Windows, the display driver or the recovery process stops responding.
-
-To remove MonitorCrop, reset any saved crop and disable optional startup before deleting the program. Keep the local backup until the image is restored.
+Before removing the app, reset saved changes and disable optional startup. Keep your backups until the picture is usable again.
 
 ## Tested hardware and limits
 
-Tested on one Windows 11 x64 PC (build 26300, Radeon RX 7600 XT, driver 32.0.32029.2010) with two extended displays.
+Tests used Windows 11 x64 with a Radeon RX 7600 XT and two extended displays. The initial tests used Windows build 26300 and driver 32.0.32029.2010.
 
-| Display | Result |
+| Display | Observed result |
 | --- | --- |
-| AOC C27G2ZE (27G2G8), HDMI, 1920 × 1080 @ 240 Hz | 1598 × 1080 at X = 322, Y = 0, 1:1, after adding the desktop size with SRE. |
-| AOC G2490W1G4, DisplayPort, 1920 × 1080 @ 144 Hz | Unchanged during the crop. Cropping this display was not tested. |
+| AOC C27G2ZE (27G2G8), HDMI | 1598 × 1080 at X = 322, Y = 0, mapped 1:1 inside 1920 × 1080 at 240 Hz after adding the size with SRE. |
+| AOC G2490W1G4, DisplayPort | The primary display stayed at 1920 × 1080, 144 Hz. Cropping this panel was not tested. |
 
-Manual beta tests on 13 December 2026 confirmed that the crop survived a Windows restart, monitor power disconnection and sign-in to another local account without opening MonitorCrop. The 15-second rollback and Reset also worked. The prototype's borderless D3D11 test showed all four edges and correct proportions.
+The saved layout survived a Windows restart, a monitor power cycle and sign-in to another local account without reopening MonitorCrop. The 15-second rollback and Reset also worked.
 
-These are results for one setup. Other GPUs, displays and single-monitor operation have not been verified on hardware. NVIDIA testing is planned; Intel is untested. Rotated and cloned displays are unsupported, as are layouts that require moving another monitor.
+**Use borderless fullscreen in games.** In a D3D11 test, borderless mode kept the crop. Exclusive DXGI fullscreen stretched the image and reset X to zero. On exit, Windows restored the saved layout in one test. An earlier temporary crop did not return. MonitorCrop does not automatically reapply a profile after a game. Check the preview and reapply your shortcut if needed.
 
-**Use borderless fullscreen in games.** Exclusive DXGI fullscreen removed the offset and stretched the image in testing; the crop did not return automatically on exit. Revalidate and apply the shortcut if needed.
+Other GPUs, displays, games and single-monitor operation remain unverified on hardware. Cloned or rotated targets and layouts that require moving another display are unsupported. The usable desktop must be rectangular.
 
 ## Build from source
 
-In 64-bit PowerShell, from the project directory:
+In 64-bit PowerShell, run these commands from the extracted source directory.
 
 ```powershell
 .\build.ps1
@@ -80,10 +82,10 @@ In 64-bit PowerShell, from the project directory:
 .\bin\x64\MonitorCrop.exe
 ```
 
-Uses the Windows .NET Framework C# compiler, WinForms and System.Drawing. No packages are downloaded. See [FAQ](FAQ.md#how-do-i-run-the-tests-or-build-a-release) for repeat tests, UI checks, release archives and optional startup.
+The build uses the .NET Framework x64 C# compiler, WinForms and System.Drawing. It downloads no packages. The default tests simulate displays. See the [FAQ](FAQ.md#how-do-i-run-the-tests-or-build-a-release) for UI checks, repeated tests, packaging and optional startup.
 
 ## Privacy and license
 
-No telemetry or automatic updater. Only the SRE link opens a browser. Settings, trial logs, backups and shortcuts live in `%LOCALAPPDATA%\MonitorCrop` and are specific to each Windows user. Backups contain device paths; do not share that directory. Review diagnostic logs and screenshots before posting.
+MonitorCrop has no telemetry or automatic updater. Shortcuts, trial logs and backups are stored per user under `%LOCALAPPDATA%\MonitorCrop`. Keep that directory private. Backups contain device paths. Review diagnostic text and screenshots before sharing them.
 
-Copyright © 2026 MonitorCrop contributors. [GNU GPL-3.0-only](LICENSE), without warranty. See [code origin and license review](PROVENANCE.md).
+© 2026 MonitorCrop contributors. [GNU GPL-3.0-only](LICENSE), without warranty. See [code origin and license review](PROVENANCE.md).

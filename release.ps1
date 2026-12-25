@@ -15,7 +15,7 @@ $portable = Join-Path $stage 'win-x64'
 $clean = Join-Path $stage 'check'
 $null = New-Item -ItemType Directory -Path $source,$portable
 $docs = @(
-    'LICENSE','README.md','README.pl.md','FAQ.md','FAQ.pl.md','PROVENANCE.md',
+    'LICENSE','README.md','README.pl.md','FAQ.md','FAQ.pl.md','PROVENANCE.md','CHANGELOG.md',
     'docs/logo.png','docs/monitorcrop-en.png','docs/monitorcrop-pl.png'
 )
 $manifest = $docs + @(
@@ -57,7 +57,6 @@ Copy-Item -LiteralPath $sourceZip -Destination $portable
 [IO.Compression.ZipFile]::CreateFromDirectory($portable, $binaryZip)
 $lines = foreach ($asset in @($sourceZip,$binaryZip,$exe)) {
     $label = Split-Path -Leaf $asset
-    if ($asset -eq $exe) { $label = 'win-x64/MonitorCrop.exe' }
     '{0}  {1}' -f (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant(),$label
 }
 $lines | Set-Content -LiteralPath (Join-Path $stage 'SHA256SUMS.txt') -Encoding Ascii
@@ -67,5 +66,6 @@ $null = New-Item -ItemType Directory -Path $destination
 foreach ($asset in @($source,$portable,$sourceZip,$binaryZip,(Join-Path $stage 'SHA256SUMS.txt'))) {
     Move-Item -LiteralPath $asset -Destination $destination
 }
+Copy-Item -LiteralPath (Join-Path $destination 'win-x64\MonitorCrop.exe') -Destination (Join-Path $destination 'MonitorCrop.exe')
 Write-Output "Local release folder $destination"
 Write-Output $lines

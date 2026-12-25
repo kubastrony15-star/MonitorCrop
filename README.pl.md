@@ -68,7 +68,7 @@ Ręczne testy bety 13 grudnia 2026 r. potwierdziły zachowanie przycięcia po re
 
 To wyniki dla jednego zestawu. Inne GPU, monitory i praca z pojedynczym ekranem nie zostały potwierdzone na rzeczywistym sprzęcie. Planowane są testy NVIDIA; Intel nie był testowany. Program nie obsługuje ekranów obróconych, sklonowanych ani układów wymagających przesunięcia innego monitora.
 
-**W grach wybieraj pełny ekran bez ramek.** Wyłączny pełny ekran DXGI w teście usuwał przesunięcie i rozciągał obraz, a przycięcie nie wracało automatycznie po wyjściu. W razie potrzeby ponownie sprawdź i zastosuj skrót.
+**W grach wybieraj pełny ekran bez ramek.** W próbie D3D11 ten tryb zachował przycięcie. Wyłączny pełny ekran DXGI wyzerował przesunięcie i rozciągnął obraz. Po wyjściu zapisany układ wrócił samoczynnie. We wcześniejszej próbie tymczasowy układ nie wrócił. MonitorCrop nie wymusza przywracania po grze. Sprawdź podgląd i w razie potrzeby ponownie zastosuj skrót.
 
 ## Kompilacja ze źródeł
 
