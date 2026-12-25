@@ -39,6 +39,7 @@ namespace MonitorCrop
                 VerifyRejectedValidation(root, fixture);
                 VerifyTestOnly(root, fixture);
                 VerifyFailedReadback(root, fixture);
+                VerifyJournalOtherMonitor(root);
                 VerifyJournalRecovery(root, fixture);
                 Console.WriteLine("Geometry, timeout, owner death, confirmed save, reset, rejected validation, invalid readback and journal recovery passed.");
                 return 0;
@@ -323,6 +324,26 @@ namespace MonitorCrop
             });
             Assert(engine.Run(files) != 0 && !files.Armed && calls.SequenceEqual(new[] { SetFlags.Validate, SetFlags.Validate }),
                 "rejected mode reached apply");
+        }
+
+        private static void VerifyJournalOtherMonitor(string root)
+        {
+            var fixture = new Fixture();
+            var store = new TrialStore(Path.Combine(root, "journal-other"));
+            TrialFiles files = store.Create(fixture.Request(TrialIntent.Test));
+            files.Arm();
+
+            // The same displays are still connected, but another setting changed
+            // after the trial was interrupted. Only display 2 belongs to this trial.
+            var changed = new Fixture().Candidate;
+            var config = changed.Config;
+            config.Paths[0].Target.RefreshRate.Numerator = 120;
+            config.Modes[config.Paths[0].TargetIndex].Data.Signal.VSync.Numerator = 120;
+            var display = new SimulatedDisplay(changed);
+            Assert(display.Engine(store).Recover(delegate { }) == 0 && files.Finished, "pending trial failed");
+            Assert(display.Live.SameModes(0, changed, 0), "recovery overwrote an unrelated refresh rate");
+            Assert(display.Live.SameModes(1, fixture.Original, 1) && !display.Saved, "wrong target after recovery");
+            Console.WriteLine("Journal recovery preserved the other display's new refresh rate.");
         }
 
         private static void VerifyJournalRecovery(string root, Fixture fixture)
