@@ -40,6 +40,10 @@ After [building](README.md#build-from-source), run `.\test.ps1` for the simulate
 
 `.\release.ps1` builds and tests from the packaged source, then creates the portable EXE, ZIPs and checksums under `dist`. It does not publish them.
 
+GitHub Actions runs the same script for pull requests, pushes to `main`, manual runs, and version tags. Branch builds and manual runs let you check the package without publishing it. Download the artifact within seven days.
+
+To publish, update the version in `src/AssemblyInfo.cs` and `release.ps1`, then push a new tag matching the executable's product version with a leading `v` (for example, `v0.2.0-beta`). After tests pass, GitHub Actions automatically publishes the portable ZIP, source ZIP, and `SHA256SUMS.txt` in the repository receiving the tag. A hyphen in the version marks a prerelease. Review distribution permissions before pushing the tag.
+
 ### Can I start it with Windows?
 
 Optional all-users startup is available after building from source. Run `.\autostart.ps1 -Action Status` to check it. Use `-Action Enable` in an elevated 64-bit PowerShell to copy the EXE into Program Files and register the GUI at sign-in. `-Action Disable` removes the entry but leaves the installed file. Startup does not automatically apply a crop.
