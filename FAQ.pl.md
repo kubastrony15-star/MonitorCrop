@@ -40,6 +40,10 @@ Po [kompilacji](README.pl.md#kompilacja-ze-źródeł) polecenie `.\test.ps1` uru
 
 `.\release.ps1` kompiluje i testuje program z zapakowanych źródeł, następnie tworzy przenośny plik EXE, archiwa ZIP i sumy kontrolne w `dist`. Niczego nie publikuje.
 
+GitHub Actions uruchamia ten sam skrypt dla pull requestów, zmian w gałęzi `main`, uruchomień ręcznych i tagów wersji. Kompilacje z gałęzi i uruchomienia ręczne pozwalają sprawdzić pakiet bez publikacji. Artefakt można pobrać przez siedem dni.
+
+Aby opublikować wydanie, zaktualizuj wersję w `src/AssemblyInfo.cs` i `release.ps1`, a następnie wyślij nowy tag zgodny z wersją produktu w pliku EXE, poprzedzoną literą `v` (np. `v0.2.0-beta`). Po pomyślnych testach GitHub Actions automatycznie opublikuje archiwum ZIP z programem, archiwum ZIP ze źródłami i plik `SHA256SUMS.txt` w repozytorium, do którego wysłano tag. Łącznik w wersji oznacza wydanie wstępne. Przed wysłaniem tagu sprawdź prawa do rozpowszechniania programu.
+
 ### Czy program może uruchamiać się razem z Windows?
 
 Po kompilacji ze źródeł dostępny jest opcjonalny autostart dla wszystkich użytkowników. Sprawdź `.\autostart.ps1 -Action Status`. Parametr `-Action Enable` w 64-bitowym PowerShell z uprawnieniami administratora kopiuje EXE do Program Files i rejestruje otwieranie okna po zalogowaniu. `-Action Disable` usuwa wpis, ale zostawia zainstalowany plik. Autostart nie stosuje przycięcia automatycznie.
